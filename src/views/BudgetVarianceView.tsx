@@ -45,6 +45,7 @@ export const BudgetVarianceView: React.FC = () => {
   } = useTrip();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [showBookedOnly, setShowBookedOnly] = useState<boolean>(false);
   const [showAllItems, setShowAllItems] = useState<boolean>(false);
   const [editingItem, setEditingItem] = useState<TripBookingItem | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
@@ -60,7 +61,14 @@ export const BudgetVarianceView: React.FC = () => {
     { id: 'visa', label: 'Visa', icon: FileCheck2 },
   ];
 
+  const isItemBooked = (item: TripBookingItem) =>
+    item.bookingStatus === 'confirmed' || item.bookingStatus === 'reserved';
+
+  const bookedItems = bookings.filter(isItemBooked);
+  const bookedWithRealAmountCount = bookedItems.filter(b => b.bookedCostINR !== null).length;
+
   const filteredBookings = bookings.filter(item => {
+    if (showBookedOnly && !isItemBooked(item)) return false;
     if (selectedCategory === 'all') return true;
     if (selectedCategory === 'travel') {
       return item.category === 'flight' || item.category === 'train';
@@ -69,6 +77,16 @@ export const BudgetVarianceView: React.FC = () => {
   });
 
   const displayedBookings = showAllItems ? filteredBookings : filteredBookings.slice(0, 4);
+
+  const displayPlannedINR = showBookedOnly
+    ? bookedItems.reduce((sum, item) => sum + item.plannedCostINR, 0)
+    : totalPlannedINR;
+
+  const displayBookedINR = totalBookedINR;
+
+  const displayVarianceINR = showBookedOnly
+    ? bookedItems.reduce((sum, item) => sum + ((item.bookedCostINR ?? item.plannedCostINR) - item.plannedCostINR), 0)
+    : totalVarianceINR;
 
   const handleStartEdit = (item: TripBookingItem) => {
     setEditingItem(item);
@@ -220,48 +238,101 @@ export const BudgetVarianceView: React.FC = () => {
           )}
         </div>
 
+        {/* All Trip vs Booked Only Toggle */}
+        <div className="p-1.5 rounded-full bg-slate-100 border border-slate-200 grid grid-cols-2 gap-1 text-xs font-extrabold">
+          <button
+            type="button"
+            onClick={() => {
+              setShowBookedOnly(false);
+              setShowAllItems(false);
+            }}
+            className={`py-2 px-3 rounded-full transition flex items-center justify-center space-x-1.5 ${
+              !showBookedOnly
+                ? 'glass-pill-active shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <span>All Plan</span>
+            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+              !showBookedOnly ? 'bg-white/25 text-white' : 'bg-white text-slate-600'
+            }`}>
+              {bookings.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowBookedOnly(true);
+              setShowAllItems(false);
+            }}
+            className={`py-2 px-3 rounded-full transition flex items-center justify-center space-x-1.5 ${
+              showBookedOnly
+                ? 'glass-pill-active shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <span>Booked Only</span>
+            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+              showBookedOnly ? 'bg-white/25 text-white' : 'bg-white text-emerald-700'
+            }`}>
+              {bookedItems.length}
+            </span>
+          </button>
+        </div>
+
         {/* Top Financial Summary Pastel Tiles */}
         <div className="grid grid-cols-2 gap-3.5">
           <div className="p-5 rounded-3xl pastel-sky border space-y-1.5">
-            <span className="text-[11px] font-black uppercase tracking-wider text-sky-900/75 block">Excel Planned</span>
+            <span className="text-[11px] font-black uppercase tracking-wider text-sky-900/75 block">
+              {showBookedOnly ? 'Planned (Booked)' : 'Excel Planned'}
+            </span>
             <div className="text-2xl font-black text-slate-900 tracking-tight">
-              ₹{totalPlannedINR.toLocaleString('en-IN')}
+              ₹{displayPlannedINR.toLocaleString('en-IN')}
             </div>
-            <span className="text-[11px] text-sky-900/70 font-bold block">Baseline Budget</span>
+            <span className="text-[11px] text-sky-900/70 font-bold block">
+              {showBookedOnly ? `For ${bookedItems.length} booked items` : 'Baseline Budget'}
+            </span>
           </div>
 
           <div className="p-5 rounded-3xl pastel-peach border space-y-1.5">
             <span className="text-[11px] font-black uppercase tracking-wider text-rose-900/75 block">Booked Total</span>
             <div className="text-2xl font-black text-slate-900 tracking-tight">
-              ₹{totalBookedINR.toLocaleString('en-IN')}
+              ₹{displayBookedINR.toLocaleString('en-IN')}
             </div>
             <span className="text-[11px] text-rose-900/70 font-bold block">
-              {confirmedCount} confirmed • {reservedCount} reserved
+              {showBookedOnly
+                ? `${bookedWithRealAmountCount} with entered amounts`
+                : `${confirmedCount} confirmed • ${reservedCount} reserved`}
             </span>
           </div>
         </div>
 
         {/* Variance Banner Card */}
         <div className={`p-5 rounded-3xl border flex items-center justify-between gap-3 transition-all ${
-          totalVarianceINR <= 0 
+          displayVarianceINR <= 0 
             ? 'pastel-mint' 
             : 'pastel-peach'
         }`}>
           <div className="flex items-center space-x-3.5">
-            <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${totalVarianceINR <= 0 ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}`}>
-              {totalVarianceINR <= 0 ? <TrendingDown className="w-5 h-5" /> : <TrendingUp className="w-5 h-5" />}
+            <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${displayVarianceINR <= 0 ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}`}>
+              {displayVarianceINR <= 0 ? <TrendingDown className="w-5 h-5" /> : <TrendingUp className="w-5 h-5" />}
             </div>
             <div>
               <div className="text-[11px] font-black uppercase tracking-wider opacity-75">
-                {totalVarianceINR <= 0 ? 'Saved vs Plan' : 'Net Budget Overrun'}
+                {showBookedOnly
+                  ? (displayVarianceINR <= 0 ? 'Saved on Booked' : 'Over on Booked')
+                  : (displayVarianceINR <= 0 ? 'Saved vs Plan' : 'Net Budget Overrun')}
               </div>
               <div className="text-xl font-black mt-0.5 tracking-tight text-slate-900">
-                {totalVarianceINR <= 0 
-                  ? `₹${Math.abs(totalVarianceINR).toLocaleString('en-IN')} Saved` 
-                  : `+₹${totalVarianceINR.toLocaleString('en-IN')} Over`}
+                {displayVarianceINR <= 0 
+                  ? `₹${Math.abs(displayVarianceINR).toLocaleString('en-IN')} Saved` 
+                  : `+₹${displayVarianceINR.toLocaleString('en-IN')} Over`}
               </div>
               <span className="text-[11px] font-bold opacity-80 block">
-                {pendingCount} pending items left to book
+                {showBookedOnly
+                  ? `${confirmedCount} confirmed • ${reservedCount} reserved`
+                  : `${pendingCount} pending items left to book`}
               </span>
             </div>
           </div>
@@ -371,7 +442,7 @@ export const BudgetVarianceView: React.FC = () => {
         {/* Action Header */}
         <div className="flex items-center justify-between text-xs px-1">
           <span className="text-slate-500 font-extrabold text-xs">
-            Showing {displayedBookings.length} of {filteredBookings.length} items
+            Showing {displayedBookings.length} of {filteredBookings.length} {showBookedOnly ? 'booked ' : ''}items
           </span>
           <button
             onClick={() => {
@@ -478,6 +549,15 @@ export const BudgetVarianceView: React.FC = () => {
               </div>
             );
           })}
+
+          {displayedBookings.length === 0 && (
+            <div className="p-8 rounded-3xl glass-card text-center space-y-2">
+              <p className="text-sm font-black text-slate-900">No booked items in this category yet</p>
+              <p className="text-xs text-slate-500">
+                Switch back to All Plan to see planned items or mark bookings as Confirmed / Reserved.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Progressive Disclosure: Show All Toggle */}
