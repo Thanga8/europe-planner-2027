@@ -1,4 +1,4 @@
-const CACHE_NAME = 'europe27-v32';
+const CACHE_NAME = 'europe27-v33';
 
 const STATIC_ASSETS = [
   '/',
@@ -25,7 +25,7 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME).then(async (cache) => {
       await Promise.allSettled(
         STATIC_ASSETS.map((url) =>
-          fetchWithBypass(new Request(url))
+          fetchWithBypass(new Request(url, { cache: 'reload' }))
             .then((res) => {
               if (res && res.status === 200) {
                 return cache.put(url, res);
@@ -50,6 +50,7 @@ self.addEventListener('activate', (event) => {
             console.log('Purged old cache:', key);
             return caches.delete(key);
           }
+          return Promise.resolve(false);
         })
       );
     })
@@ -60,6 +61,24 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+
+  // Never intercept cross-origin requests (OpenStreetMap tiles, Open-Meteo, Google Fonts, etc.)
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  // Never intercept Vite dev server modules or HMR endpoints
+  if (
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/node_modules/') ||
+    url.searchParams.has('t') ||
+    url.searchParams.has('v')
+  ) {
+    return;
+  }
 
   // HTML navigation: Network First, fallback to cached index.html
   if (req.mode === 'navigate' || req.headers.get('accept')?.includes('text/html')) {
