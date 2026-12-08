@@ -10,7 +10,9 @@ import {
   History,
   Tag,
   Calendar,
-  Edit3
+  Edit3,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { TripBookingItem } from '../types';
 import {
@@ -32,6 +34,7 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
   onUpdateItem,
   onEditItem,
 }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [customPriceInput, setCustomPriceInput] = useState('');
@@ -74,17 +77,31 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
   };
 
   return (
-    <div className="mt-4 rounded-3xl overflow-hidden bg-white border border-slate-200/90 shadow-xs transition">
-      {/* Top Header Banner */}
-      <div className={`p-4 flex items-center justify-between border-b ${evaluation.status === 'REBOOK_AND_REFUND'
+    <div className="mt-3 rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-2xs transition">
+      {/* Compact Collapsible Top Header Strip */}
+      <div
+        role="button"
+        tabIndex={0}
+        aria-expanded={isExpanded}
+        onClick={() => setIsExpanded(prev => !prev)}
+        onKeyDown={e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setIsExpanded(prev => !prev);
+          }
+        }}
+        className={`p-3 sm:p-3.5 flex items-center justify-between gap-2 cursor-pointer select-none transition ${
+          isExpanded ? 'border-b ' : ''
+        }${evaluation.status === 'REBOOK_AND_REFUND'
           ? 'pastel-mint border-emerald-200'
           : evaluation.status === 'NON_REFUNDABLE_PRICE_DROP'
             ? 'pastel-butter border-amber-200'
             : evaluation.status === 'BEST_RATE_LOCKED'
               ? 'pastel-sky border-sky-200'
               : 'bg-slate-50 border-slate-200 text-slate-900'
-        }`}>
-        <div className="flex items-center space-x-2.5">
+        }`}
+      >
+        <div className="flex items-center space-x-2.5 min-w-0">
           <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-xs ${evaluation.status === 'REBOOK_AND_REFUND'
               ? 'bg-emerald-600 text-white'
               : evaluation.status === 'NON_REFUNDABLE_PRICE_DROP'
@@ -104,46 +121,71 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
             )}
           </div>
 
-          <div>
-            <div className="flex items-center space-x-2">
-              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/90 border border-slate-200/80 text-slate-800">
+          <div className="min-w-0">
+            <div className="flex items-center space-x-1.5 flex-wrap gap-y-0.5">
+              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/90 border border-slate-200/80 text-slate-800 shrink-0">
                 Onto Fare Radar
               </span>
-              {evaluation.lastCheckedAt && (
-                <span className="text-[10px] font-bold text-slate-600 flex items-center space-x-1">
-                  <Clock className="w-3 h-3" />
-                  <span>
-                    Checked {new Date(evaluation.lastCheckedAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
-                  </span>
+              {evaluation.priceDiffINR > 0 ? (
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white shrink-0">
+                  Save ₹{evaluation.priceDiffINR.toLocaleString('en-IN')}
+                </span>
+              ) : (
+                <span className="text-[10px] font-bold text-slate-600 truncate">
+                  Live ₹{evaluation.currentRateINR.toLocaleString('en-IN')}
                 </span>
               )}
             </div>
-            <h4 className="text-sm font-black tracking-tight text-slate-900 mt-0.5">
+            <h4 className="text-xs sm:text-sm font-black tracking-tight text-slate-900 truncate mt-0.5">
               {evaluation.actionTitle}
             </h4>
-            <div className="flex items-center space-x-1 mt-0.5 text-[10px] font-semibold text-slate-600">
-              <Calendar className="w-3 h-3 text-[#fa7a35] shrink-0" />
-              <span>
-                Exact Dates: <strong className="text-slate-900">{new Date(checkIn).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })} – {new Date(checkOut).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}</strong> ({nights} {nights === 1 ? 'Night' : 'Nights'} • 2 Adults)
-              </span>
-            </div>
           </div>
         </div>
 
-        {/* Scan / Refresh Button */}
-        <button
-          onClick={handleSimulateLiveScan}
-          disabled={isUpdating}
-          className="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-black flex items-center space-x-1.5 shadow-2xs active:scale-95 transition"
-          title="Check live market rates across Booking, Agoda & Google Hotels"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 text-[#fa7a35] ${isUpdating ? 'animate-spin' : ''}`} />
-          <span className="hidden sm:inline">Check Fares</span>
-        </button>
+        {/* Refresh + Expand Toggle */}
+        <div className="flex items-center space-x-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation();
+              handleSimulateLiveScan();
+            }}
+            disabled={isUpdating}
+            className="px-2.5 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-[11px] font-black flex items-center space-x-1 shadow-2xs active:scale-95 transition"
+            title="Check live market rates across Booking, Agoda & Google Hotels"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 text-[#fa7a35] ${isUpdating ? 'animate-spin' : ''}`} />
+            <span className="hidden sm:inline">Check Fares</span>
+          </button>
+
+          <div className="w-7 h-7 rounded-full bg-white/85 border border-slate-200/80 text-slate-700 flex items-center justify-center">
+            {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </div>
+        </div>
       </div>
 
-      {/* Main Stats Comparison Body */}
-      <div className="p-4 space-y-4">
+      {/* Collapsible Full Evaluation & Actions */}
+      {isExpanded && (
+      <>
+      <div className="p-4 space-y-4 animate-in fade-in">
+        {/* Exact Dates & Last Checked Metadata */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold text-slate-600">
+          <div className="flex items-center space-x-1.5">
+            <Calendar className="w-3.5 h-3.5 text-[#fa7a35] shrink-0" />
+            <span>
+              Exact Dates: <strong className="text-slate-900">{new Date(checkIn).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })} – {new Date(checkOut).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}</strong> ({nights} {nights === 1 ? 'Night' : 'Nights'} • 2 Adults)
+            </span>
+          </div>
+          {evaluation.lastCheckedAt && (
+            <span className="flex items-center space-x-1 text-slate-500 font-bold">
+              <Clock className="w-3 h-3" />
+              <span>
+                Checked {new Date(evaluation.lastCheckedAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
+              </span>
+            </span>
+          )}
+        </div>
+
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {/* 1. Booked Tariff */}
           <div className="p-3 rounded-2xl pastel-sky border">
@@ -366,6 +408,8 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
             </button>
           </form>
         </div>
+      )}
+      </>
       )}
     </div>
   );
