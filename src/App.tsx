@@ -21,28 +21,19 @@ const MainApp: React.FC = () => {
   const handleOpenPassFromHandbook = (passId: string) => {
     setSelectedPassIdForWallet(passId);
     setActiveTab('wallet');
+    window.scrollTo({ top: 0 });
+  };
+
+  const handleSelectTab = (tab: TabType) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0 });
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#050b18] via-[#071126] to-[#0b1833] text-slate-100 flex flex-col font-sans antialiased relative selection:bg-sky-500 selection:text-white">
-      {/* Dynamic Liquid Glass Aurora Ambient Orbs for luminous depth behind translucent cards */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        {/* Top-Right Electric Sky & Cyan Aurora glow */}
-        <div className="absolute -top-28 -right-24 w-[480px] h-[480px] rounded-full bg-gradient-to-br from-sky-500/35 via-cyan-400/25 to-blue-600/20 blur-[110px]" />
-        
-        {/* Mid-Left Royal Indigo & Violet Aurora glow */}
-        <div className="absolute top-[22%] -left-32 w-[520px] h-[520px] rounded-full bg-gradient-to-tr from-indigo-500/35 via-violet-500/25 to-purple-500/15 blur-[115px]" />
-        
-        {/* Center Lapland Teal & Emerald Aurora glow */}
-        <div className="absolute top-[55%] -right-28 w-[500px] h-[500px] rounded-full bg-gradient-to-bl from-teal-400/25 via-emerald-400/20 to-cyan-500/15 blur-[115px]" />
-        
-        {/* Bottom-Left Warm Alpine Sunset Amber & Rose glow */}
-        <div className="absolute -bottom-28 left-4 w-[460px] h-[460px] rounded-full bg-gradient-to-tr from-amber-500/20 via-rose-500/20 to-indigo-500/20 blur-[110px]" />
-      </div>
-
+    <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased relative selection:bg-[#fa7a35] selection:text-white">
       {/* On-Screen Mobile UI */}
       <div className="print:hidden flex flex-col min-h-screen relative z-10">
-        {/* Mobile Top Frosted Glass Header */}
+        {/* Floating/Sticky Bright Top Controls Header */}
         <MobileHeader 
           onOpenVaultSettings={() => setIsPinModalOpen(true)} 
         />
@@ -70,10 +61,10 @@ const MainApp: React.FC = () => {
           </ErrorBoundary>
         </main>
 
-        {/* Mobile Floating Frosted Glass Bottom Navigation */}
+        {/* Crisp White Bottom Navigation Dock */}
         <MobileBottomNav 
           activeTab={activeTab} 
-          onSelectTab={setActiveTab} 
+          onSelectTab={handleSelectTab} 
         />
 
         {/* Master PIN / Lock Screen Modal */}

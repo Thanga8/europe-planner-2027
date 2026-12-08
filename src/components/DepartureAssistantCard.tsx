@@ -143,23 +143,23 @@ export const DepartureAssistantCard: React.FC<DepartureAssistantCardProps> = ({ 
   };
 
   return (
-    <div className="p-6 rounded-[2.2rem] glass-card space-y-4 border border-sky-300/25">
+    <div className="p-6 rounded-[2rem] glass-card space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2.5">
-          <div className="p-2.5 rounded-2xl bg-sky-400/20 border border-sky-300/35 text-sky-300">
+          <div className="p-2.5 rounded-full pastel-sky border">
             <Navigation className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center space-x-1.5">
-              <span className="text-[10px] font-black uppercase text-sky-300 tracking-wider">
+              <span className="text-[10px] font-black uppercase text-sky-900 tracking-wider">
                 Smart Departure Radar
               </span>
-              <span className="px-1.5 py-0.2 rounded-md bg-emerald-500/20 border border-emerald-300/35 text-emerald-200 font-black text-[9px]">
+              <span className="px-2 py-0.5 rounded-full pastel-mint font-black text-[9px] border">
                 Battery-Safe
               </span>
             </div>
-            <h3 className="text-sm font-black text-white">
+            <h3 className="text-sm font-black text-slate-900">
               When Should You Leave?
             </h3>
           </div>
@@ -169,21 +169,21 @@ export const DepartureAssistantCard: React.FC<DepartureAssistantCardProps> = ({ 
         <button
           type="button"
           onClick={handleSendTest}
-          className={`px-3 py-1.5 rounded-xl font-black text-[11px] flex items-center space-x-1.5 transition active:scale-95 border ${
+          className={`px-3 py-1.5 rounded-full font-black text-[11px] flex items-center space-x-1.5 transition active:scale-95 border ${
             notificationsOn 
-              ? 'bg-emerald-500/20 text-emerald-200 border-emerald-300/35' 
-              : 'glass-subcard hover:bg-white/15 text-slate-200 border-white/20'
+              ? 'pastel-mint' 
+              : 'glass-pill text-slate-700 hover:text-slate-900'
           }`}
           title="Test system notification on your phone"
         >
-          <Bell className="w-3.5 h-3.5 text-emerald-300" />
+          <Bell className="w-3.5 h-3.5 text-emerald-700" />
           <span>{testSent ? 'Sent Chime!' : notificationsOn ? 'Alerts ON' : 'Test Alert'}</span>
         </button>
       </div>
 
       {/* Target Stop Selector */}
       <div className="space-y-1.5 text-xs">
-        <label className="text-slate-300 font-bold block text-[11px]">
+        <label className="text-slate-500 font-bold block text-[11px]">
           Calculate Transit For Target Event:
         </label>
         <div className="flex space-x-2 overflow-x-auto pb-1 scrollbar-none">
@@ -194,16 +194,16 @@ export const DepartureAssistantCard: React.FC<DepartureAssistantCardProps> = ({ 
                 key={stop.id}
                 type="button"
                 onClick={() => setSelectedTargetId(stop.id)}
-                className={`py-2 px-3 rounded-2xl font-bold text-xs flex items-center space-x-1.5 whitespace-nowrap transition active:scale-95 border ${
+                className={`py-2 px-3 rounded-full font-bold text-xs flex items-center space-x-1.5 whitespace-nowrap transition active:scale-95 border ${
                   isSelected
                     ? 'glass-pill-active'
-                    : 'glass-subcard hover:bg-white/15 text-slate-200 border-white/20'
+                    : 'glass-pill text-slate-700 hover:text-slate-900'
                 }`}
               >
                 {getStopIcon(stop.category)}
                 <span className="truncate max-w-[130px]">{stop.name.split('(')[0]}</span>
                 {stop.time && (
-                  <span className={`text-[10px] font-mono px-1 rounded ${isSelected ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-300'}`}>
+                  <span className={`text-[10px] font-mono px-1.5 rounded-full ${isSelected ? 'bg-white/25 text-white' : 'bg-white text-slate-600'}`}>
                     {stop.time.split(' ')[0]}
                   </span>
                 )}
@@ -214,50 +214,50 @@ export const DepartureAssistantCard: React.FC<DepartureAssistantCardProps> = ({ 
       </div>
 
       {/* Primary Departure Guidance Result Card */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-sky-500/15 to-indigo-500/15 border border-sky-300/30 space-y-3.5">
+      <div className="p-4 sm:p-5 rounded-3xl pastel-sky border space-y-3.5">
         <div className="flex items-start justify-between">
           <div>
-            <span className="text-[10px] font-black uppercase text-slate-300 tracking-wider block">
+            <span className="text-[10px] font-black uppercase text-sky-900/75 tracking-wider block">
               Recommended Departure from {guidance.isUsingLiveGPS ? 'Current GPS' : 'Hotel'}
             </span>
-            <div className="text-2xl sm:text-3xl font-black text-white tracking-tight mt-0.5">
+            <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-0.5">
               {guidance.recommendedDepartureTime}
             </div>
-            <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-200 mt-0.5">
-              <Clock className="w-3.5 h-3.5 text-sky-300" />
+            <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-700 mt-0.5">
+              <Clock className="w-3.5 h-3.5 text-[#fa7a35]" />
               <span>Event Start: {guidance.eventTime}</span>
             </div>
           </div>
 
           <div className="text-right">
-            <span className="text-[10px] font-black uppercase text-slate-300 block">Total Lead Time</span>
-            <span className="text-base font-black text-sky-300 block mt-0.5">
+            <span className="text-[10px] font-black uppercase text-sky-900/75 block">Total Lead Time</span>
+            <span className="text-base font-black text-sky-900 block mt-0.5">
               {formatDuration(guidance.totalLeadMinutes)} before
             </span>
-            <span className="text-[10px] font-semibold text-slate-300">
+            <span className="text-[10px] font-semibold text-slate-600">
               {guidance.distanceKm} km transit
             </span>
           </div>
         </div>
 
-        {/* Calculation Breakdown Breakdown (Travel + Venue Buffer) */}
-        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/15 text-xs">
-          <div className="p-2.5 rounded-xl bg-white/8 border border-white/15">
-            <span className="text-[10px] text-slate-300 font-bold block">1. Estimated Transit</span>
-            <span className="font-black text-white text-sm block mt-0.5">
+        {/* Calculation Breakdown (Travel + Venue Buffer) */}
+        <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-sky-200/70 text-xs">
+          <div className="p-3 rounded-2xl bg-white border border-sky-100">
+            <span className="text-[10px] text-slate-500 font-bold block">1. Estimated Transit</span>
+            <span className="font-black text-slate-900 text-sm block mt-0.5">
               ~{formatDuration(guidance.transitMinutes)}
             </span>
-            <span className="text-[10px] text-slate-300 font-medium">
+            <span className="text-[10px] text-slate-500 font-medium">
               at ~{guidance.targetStop.category === 'flight' ? '65' : '35'} km/h avg speed
             </span>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-white/8 border border-white/15">
-            <span className="text-[10px] text-slate-300 font-bold block">2. Venue Buffer</span>
-            <span className="font-black text-white text-sm block mt-0.5">
+          <div className="p-3 rounded-2xl bg-white border border-sky-100">
+            <span className="text-[10px] text-slate-500 font-bold block">2. Venue Buffer</span>
+            <span className="font-black text-slate-900 text-sm block mt-0.5">
               +{formatDuration(guidance.venueBufferMinutes)}
             </span>
-            <span className="text-[10px] text-slate-300 font-medium">
+            <span className="text-[10px] text-slate-500 font-medium">
               {guidance.targetStop.category === 'flight' 
                 ? 'Check-in, baggage & security' 
                 : guidance.targetStop.category === 'station'
@@ -270,9 +270,9 @@ export const DepartureAssistantCard: React.FC<DepartureAssistantCardProps> = ({ 
         {/* Origin Notice & GPS Toggle */}
         <div className="flex items-center justify-between text-xs pt-1">
           <div className="flex items-center space-x-1.5 min-w-0 pr-2">
-            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span className="text-[11px] text-slate-300 font-semibold truncate">
-              Origin: <strong className="text-white">{guidance.originName}</strong>
+            <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            <span className="text-[11px] text-slate-700 font-semibold truncate">
+              Origin: <strong className="text-slate-900">{guidance.originName}</strong>
             </span>
           </div>
 
@@ -281,7 +281,7 @@ export const DepartureAssistantCard: React.FC<DepartureAssistantCardProps> = ({ 
               <button
                 type="button"
                 onClick={handleUseBasecamp}
-                className="text-[11px] text-sky-300 hover:text-white font-bold underline"
+                className="text-[11px] text-sky-800 hover:text-slate-900 font-bold underline"
               >
                 Use Hotel Basecamp
               </button>
@@ -290,10 +290,10 @@ export const DepartureAssistantCard: React.FC<DepartureAssistantCardProps> = ({ 
                 type="button"
                 onClick={handleQuickGpsSnapshot}
                 disabled={isFetchingGPS}
-                className="px-2.5 py-1 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-300/30 text-sky-200 font-black text-[10px] flex items-center space-x-1 transition active:scale-95"
+                className="px-3 py-1 rounded-full bg-white hover:bg-slate-50 border border-sky-200 text-slate-800 font-black text-[10px] flex items-center space-x-1 transition active:scale-95 shadow-2xs"
                 title="Takes a 1-second GPS location snapshot and immediately turns off GPS to save battery"
               >
-                <LocateFixed className={`w-3 h-3 ${isFetchingGPS ? 'animate-spin' : ''}`} />
+                <LocateFixed className={`w-3 h-3 text-[#fa7a35] ${isFetchingGPS ? 'animate-spin' : ''}`} />
                 <span>{isFetchingGPS ? 'Reading GPS...' : '1-Tap GPS Check'}</span>
               </button>
             )}
@@ -301,8 +301,8 @@ export const DepartureAssistantCard: React.FC<DepartureAssistantCardProps> = ({ 
         </div>
 
         {gpsNotice && (
-          <div className="p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-300/35 text-emerald-100 text-[11px] font-bold flex items-center space-x-1.5 animate-in fade-in">
-            <Check className="w-3.5 h-3.5 shrink-0 text-emerald-300" />
+          <div className="p-2.5 rounded-xl pastel-mint border text-[11px] font-bold flex items-center space-x-1.5 animate-in fade-in">
+            <Check className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
             <span>{gpsNotice}</span>
           </div>
         )}
@@ -313,7 +313,7 @@ export const DepartureAssistantCard: React.FC<DepartureAssistantCardProps> = ({ 
         href={guidance.googleMapsUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-full py-3 px-4 rounded-2xl glass-pill-active font-black text-xs active:scale-95 transition flex items-center justify-center space-x-2"
+        className="w-full py-3 px-4 rounded-full glass-pill-active font-black text-xs active:scale-95 transition flex items-center justify-center space-x-2"
       >
         <span>Open Live Transit & Traffic in Google Maps</span>
         <ExternalLink className="w-4 h-4" />

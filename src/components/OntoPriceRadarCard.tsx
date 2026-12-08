@@ -74,24 +74,24 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
   };
 
   return (
-    <div className="mt-4 rounded-3xl overflow-hidden glass-subcard border border-white/20 transition">
+    <div className="mt-4 rounded-3xl overflow-hidden bg-white border border-slate-200/90 shadow-xs transition">
       {/* Top Header Banner */}
       <div className={`p-4 flex items-center justify-between border-b ${evaluation.status === 'REBOOK_AND_REFUND'
-          ? 'bg-emerald-500/15 border-emerald-300/25 text-emerald-100'
+          ? 'pastel-mint border-emerald-200'
           : evaluation.status === 'NON_REFUNDABLE_PRICE_DROP'
-            ? 'bg-amber-500/15 border-amber-300/25 text-amber-100'
+            ? 'pastel-butter border-amber-200'
             : evaluation.status === 'BEST_RATE_LOCKED'
-              ? 'bg-sky-500/15 border-sky-300/25 text-sky-100'
-              : 'bg-white/5 border-white/15 text-slate-100'
+              ? 'pastel-sky border-sky-200'
+              : 'bg-slate-50 border-slate-200 text-slate-900'
         }`}>
         <div className="flex items-center space-x-2.5">
-          <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border border-white/25 shadow-sm ${evaluation.status === 'REBOOK_AND_REFUND'
-              ? 'bg-emerald-500/80 text-white'
+          <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-xs ${evaluation.status === 'REBOOK_AND_REFUND'
+              ? 'bg-emerald-600 text-white'
               : evaluation.status === 'NON_REFUNDABLE_PRICE_DROP'
-                ? 'bg-amber-500/80 text-white'
+                ? 'bg-[#fa7a35] text-white'
                 : evaluation.status === 'BEST_RATE_LOCKED'
-                  ? 'bg-sky-500/80 text-white'
-                  : 'bg-slate-700/80 text-white'
+                  ? 'bg-sky-600 text-white'
+                  : 'bg-slate-700 text-white'
             }`}>
             {evaluation.status === 'REBOOK_AND_REFUND' ? (
               <TrendingDown className="w-4 h-4" />
@@ -106,11 +106,11 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
 
           <div>
             <div className="flex items-center space-x-2">
-              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/15 border border-white/25 text-white">
+              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/90 border border-slate-200/80 text-slate-800">
                 Onto Fare Radar
               </span>
               {evaluation.lastCheckedAt && (
-                <span className="text-[10px] font-bold text-slate-300 flex items-center space-x-1">
+                <span className="text-[10px] font-bold text-slate-600 flex items-center space-x-1">
                   <Clock className="w-3 h-3" />
                   <span>
                     Checked {new Date(evaluation.lastCheckedAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
@@ -118,13 +118,13 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
                 </span>
               )}
             </div>
-            <h4 className="text-sm font-black tracking-tight text-white mt-0.5">
+            <h4 className="text-sm font-black tracking-tight text-slate-900 mt-0.5">
               {evaluation.actionTitle}
             </h4>
-            <div className="flex items-center space-x-1 mt-0.5 text-[10px] font-semibold text-slate-300">
-              <Calendar className="w-3 h-3 text-sky-300 shrink-0" />
+            <div className="flex items-center space-x-1 mt-0.5 text-[10px] font-semibold text-slate-600">
+              <Calendar className="w-3 h-3 text-[#fa7a35] shrink-0" />
               <span>
-                Exact Dates: <strong className="text-white">{new Date(checkIn).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })} – {new Date(checkOut).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}</strong> ({nights} {nights === 1 ? 'Night' : 'Nights'} • 2 Adults)
+                Exact Dates: <strong className="text-slate-900">{new Date(checkIn).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })} – {new Date(checkOut).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}</strong> ({nights} {nights === 1 ? 'Night' : 'Nights'} • 2 Adults)
               </span>
             </div>
           </div>
@@ -134,10 +134,10 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
         <button
           onClick={handleSimulateLiveScan}
           disabled={isUpdating}
-          className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-slate-100 text-xs font-black flex items-center space-x-1.5 active:scale-95 transition"
+          className="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-black flex items-center space-x-1.5 shadow-2xs active:scale-95 transition"
           title="Check live market rates across Booking, Agoda & Google Hotels"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-sky-300 ${isUpdating ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-[#fa7a35] ${isUpdating ? 'animate-spin' : ''}`} />
           <span className="hidden sm:inline">Check Fares</span>
         </button>
       </div>
@@ -146,43 +146,43 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
       <div className="p-4 space-y-4">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {/* 1. Booked Tariff */}
-          <div className="p-3 rounded-2xl bg-white/8 border border-white/15">
-            <span className="text-[10px] font-bold text-slate-300/80 uppercase tracking-wider block">
+          <div className="p-3 rounded-2xl pastel-sky border">
+            <span className="text-[10px] font-bold text-sky-900/75 uppercase tracking-wider block">
               Booked Tariff
             </span>
-            <span className="text-base font-black text-white block mt-0.5">
+            <span className="text-base font-black text-slate-900 block mt-0.5">
               ₹{evaluation.bookedCostINR.toLocaleString('en-IN')}
             </span>
-            <span className="text-[10px] font-bold text-slate-300 block truncate">
+            <span className="text-[10px] font-bold text-slate-600 block truncate">
               {item.provider || 'Locked Rate'}
             </span>
           </div>
 
           {/* 2. Live Market Rate */}
           <div className={`p-3 rounded-2xl border ${evaluation.status === 'REBOOK_AND_REFUND'
-              ? 'bg-emerald-500/15 border-emerald-300/30'
+              ? 'pastel-mint'
               : evaluation.status === 'NON_REFUNDABLE_PRICE_DROP'
-                ? 'bg-amber-500/15 border-amber-300/30'
-                : 'bg-white/8 border-white/15'
+                ? 'pastel-butter'
+                : 'bg-slate-50 border-slate-200'
             }`}>
-            <span className="text-[10px] font-bold text-slate-300/80 uppercase tracking-wider block">
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
               Live Tariff
             </span>
-            <span className={`text-base font-black block mt-0.5 ${evaluation.priceDiffINR > 0 ? 'text-emerald-300' : 'text-white'
+            <span className={`text-base font-black block mt-0.5 ${evaluation.priceDiffINR > 0 ? 'text-emerald-700' : 'text-slate-900'
               }`}>
               ₹{evaluation.currentRateINR.toLocaleString('en-IN')}
             </span>
-            <span className="text-[10px] font-bold text-slate-300 block truncate">
+            <span className="text-[10px] font-bold text-slate-600 block truncate">
               via {evaluation.source}
             </span>
           </div>
 
           {/* 3. Onto Price Drop */}
-          <div className="p-3 rounded-2xl bg-white/8 border border-white/15">
-            <span className="text-[10px] font-bold text-slate-300/80 uppercase tracking-wider block">
+          <div className="p-3 rounded-2xl pastel-butter border">
+            <span className="text-[10px] font-bold text-amber-900/75 uppercase tracking-wider block">
               Price Variance
             </span>
-            <span className={`text-base font-black block mt-0.5 ${evaluation.priceDiffINR > 0 ? 'text-emerald-300' : 'text-slate-200'
+            <span className={`text-base font-black block mt-0.5 ${evaluation.priceDiffINR > 0 ? 'text-emerald-700' : 'text-slate-900'
               }`}>
               {evaluation.priceDiffINR > 0
                 ? `-₹${evaluation.priceDiffINR.toLocaleString('en-IN')}`
@@ -190,22 +190,22 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
                   ? `+₹${(evaluation.currentRateINR - evaluation.bookedCostINR).toLocaleString('en-IN')}`
                   : '₹0'}
             </span>
-            <span className="text-[10px] font-bold text-slate-300 block">
+            <span className="text-[10px] font-bold text-slate-600 block">
               {evaluation.percentageDrop > 0 ? `${evaluation.percentageDrop}% cheaper` : 'Optimal price'}
             </span>
           </div>
 
           {/* 4. Refund Eligibility */}
-          <div className={`p-3 rounded-2xl border ${evaluation.canCancelFree ? 'bg-sky-500/15 border-sky-300/30' : 'bg-rose-500/15 border-rose-300/30'
+          <div className={`p-3 rounded-2xl border ${evaluation.canCancelFree ? 'pastel-mint' : 'pastel-peach'
             }`}>
-            <span className="text-[10px] font-bold text-slate-300/80 uppercase tracking-wider block">
+            <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider block">
               Refundable Amount
             </span>
-            <span className={`text-base font-black block mt-0.5 ${evaluation.canCancelFree ? 'text-sky-300' : 'text-rose-300'
+            <span className={`text-base font-black block mt-0.5 ${evaluation.canCancelFree ? 'text-emerald-800' : 'text-rose-800'
               }`}>
               ₹{evaluation.refundAmountINR.toLocaleString('en-IN')}
             </span>
-            <span className={`text-[10px] font-bold block truncate ${evaluation.canCancelFree ? 'text-sky-200' : 'text-rose-200'
+            <span className={`text-[10px] font-bold block truncate ${evaluation.canCancelFree ? 'text-emerald-700' : 'text-rose-700'
               }`}>
               {evaluation.canCancelFree ? '100% Refundable' : 'Penalty ₹' + evaluation.cancellationPenaltyINR.toLocaleString('en-IN')}
             </span>
@@ -214,18 +214,18 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
 
         {/* Action Strategy Alert */}
         <div className={`p-3.5 rounded-2xl text-xs leading-relaxed font-semibold border ${evaluation.status === 'REBOOK_AND_REFUND'
-            ? 'bg-emerald-500/15 border-emerald-300/30 text-emerald-100'
+            ? 'pastel-mint'
             : evaluation.status === 'NON_REFUNDABLE_PRICE_DROP'
-              ? 'bg-amber-500/15 border-amber-300/30 text-amber-100'
+              ? 'pastel-butter'
               : evaluation.status === 'BEST_RATE_LOCKED'
-                ? 'bg-sky-500/15 border-sky-300/30 text-sky-100'
-                : 'bg-white/8 border-white/15 text-slate-200'
+                ? 'pastel-sky'
+                : 'bg-slate-50 border-slate-200 text-slate-700'
           }`}>
           <p>{evaluation.actionAdvice}</p>
         </div>
 
         {/* 1-Click Comparison Deep Links & Manual Price Input */}
-        <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/15">
+        <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider mr-1">
               Verify On:
@@ -234,28 +234,28 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
               href={deepLinks.googleHotelsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 font-bold text-[11px] inline-flex items-center space-x-1 transition"
+              className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] inline-flex items-center space-x-1 transition"
             >
               <span>Google Hotels</span>
-              <ExternalLink className="w-2.5 h-2.5 text-slate-300" />
+              <ExternalLink className="w-2.5 h-2.5 text-slate-500" />
             </a>
             <a
               href={deepLinks.agodaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 font-bold text-[11px] inline-flex items-center space-x-1 transition"
+              className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] inline-flex items-center space-x-1 transition"
             >
               <span>Agoda</span>
-              <ExternalLink className="w-2.5 h-2.5 text-slate-300" />
+              <ExternalLink className="w-2.5 h-2.5 text-slate-500" />
             </a>
             <a
               href={deepLinks.bookingComUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 font-bold text-[11px] inline-flex items-center space-x-1 transition"
+              className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] inline-flex items-center space-x-1 transition"
             >
               <span>Booking.com</span>
-              <ExternalLink className="w-2.5 h-2.5 text-slate-300" />
+              <ExternalLink className="w-2.5 h-2.5 text-slate-500" />
             </a>
           </div>
 
@@ -264,10 +264,10 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
               <button
                 type="button"
                 onClick={onEditItem}
-                className="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 font-bold text-[11px] inline-flex items-center space-x-1 transition"
+                className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] inline-flex items-center space-x-1 transition"
                 title="Edit Hotel Name & Dates"
               >
-                <Edit3 className="w-3 h-3 text-slate-300" />
+                <Edit3 className="w-3 h-3 text-slate-600" />
                 <span>Edit Hotel</span>
               </button>
             )}
@@ -275,7 +275,7 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
             <button
               type="button"
               onClick={() => setIsCustomModalOpen(true)}
-              className="px-2.5 py-1 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 font-bold text-[11px] inline-flex items-center space-x-1 border border-indigo-300/30 transition"
+              className="px-2.5 py-1 rounded-full bg-[#ffe8e2] hover:bg-[#ffd6cc] text-[#c2410c] font-bold text-[11px] inline-flex items-center space-x-1 border border-orange-200 transition"
             >
               <Tag className="w-3 h-3" />
               <span>Log Rate</span>
@@ -285,7 +285,7 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowHistory(!showHistory)}
-                className="text-[11px] font-bold text-slate-300 hover:text-white flex items-center space-x-1 px-2 py-1 rounded-xl hover:bg-white/10 transition"
+                className="text-[11px] font-bold text-slate-500 hover:text-slate-900 flex items-center space-x-1 px-2 py-1 rounded-full hover:bg-slate-100 transition"
               >
                 <History className="w-3 h-3" />
                 <span>History ({item.priceDropHistory.length})</span>
@@ -296,26 +296,26 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
 
         {/* Expandable Price History Log */}
         {showHistory && item.priceDropHistory && item.priceDropHistory.length > 0 && (
-          <div className="mt-3 p-3 rounded-2xl bg-slate-950/45 border border-white/15 text-xs space-y-2">
-            <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider block">
+          <div className="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+            <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider block">
               Onto Price Log History
             </span>
             <div className="space-y-1.5 max-h-40 overflow-y-auto">
               {item.priceDropHistory.map((rec, i) => (
-                <div key={i} className="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-white/8 border border-white/10">
+                <div key={i} className="flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-white border border-slate-200">
                   <div className="flex items-center space-x-2">
-                    <span className="font-bold text-slate-100">{rec.source}</span>
+                    <span className="font-bold text-slate-900">{rec.source}</span>
                     {rec.isBooked && (
-                      <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-sky-500/25 text-sky-200 border border-sky-300/30 uppercase">
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-[#e3f4fc] text-sky-900 uppercase">
                         Booked
                       </span>
                     )}
                   </div>
                   <div className="text-right">
-                    <span className="font-mono font-bold text-white block">
+                    <span className="font-mono font-bold text-slate-900 block">
                       ₹{rec.amountINR.toLocaleString('en-IN')}
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-slate-500">
                       {new Date(rec.checkedAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
@@ -328,15 +328,15 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
 
       {/* Manual Price Log Modal */}
       {isCustomModalOpen && (
-        <div className="p-4 bg-indigo-500/15 border-t border-indigo-300/25 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="text-xs text-indigo-100 font-bold">
+        <div className="p-4 bg-[#fdf2d0]/60 border-t border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="text-xs text-slate-900 font-bold">
             Saw a new tariff online? Enter it to update the Onto Radar:
           </div>
           <form onSubmit={handleApplyCustomPrice} className="flex items-center space-x-2 w-full sm:w-auto">
             <select
               value={customSourceInput}
               onChange={e => setCustomSourceInput(e.target.value)}
-              className="px-2 py-1.5 rounded-xl glass-input text-xs font-bold"
+              className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-900"
             >
               <option value="Agoda">Agoda</option>
               <option value="Booking.com">Booking.com</option>
@@ -348,19 +348,19 @@ export const OntoPriceRadarCard: React.FC<OntoPriceRadarCardProps> = ({
               placeholder="e.g. 10400"
               value={customPriceInput}
               onChange={e => setCustomPriceInput(e.target.value)}
-              className="w-24 px-3 py-1.5 rounded-xl glass-input text-xs font-mono font-bold focus:outline-hidden focus:ring-2 focus:ring-sky-400"
+              className="w-24 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-xs font-mono font-bold focus:outline-hidden focus:ring-2 focus:ring-[#fa7a35]"
               autoFocus
             />
             <button
               type="submit"
-              className="px-3 py-1.5 rounded-xl glass-pill-active font-black text-xs shadow-xs transition"
+              className="px-3.5 py-1.5 rounded-full glass-pill-active font-black text-xs shadow-xs transition"
             >
               Save
             </button>
             <button
               type="button"
               onClick={() => setIsCustomModalOpen(false)}
-              className="px-2 py-1.5 rounded-xl text-slate-300 hover:text-white text-xs font-bold"
+              className="px-2 py-1.5 rounded-full text-slate-500 hover:text-slate-900 text-xs font-bold"
             >
               Cancel
             </button>

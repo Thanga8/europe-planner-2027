@@ -33,20 +33,20 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="p-6 m-4 rounded-[2rem] glass-card border border-rose-300/35 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-300/35 text-rose-300 flex items-center justify-center mx-auto">
+        <div className="p-6 m-4 rounded-[2rem] glass-card border border-rose-200 text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl pastel-peach text-rose-600 flex items-center justify-center mx-auto">
             <AlertTriangle className="w-6 h-6" />
           </div>
-          <h3 className="text-sm font-black text-white">
+          <h3 className="text-sm font-black text-slate-900">
             {this.props.fallbackTitle || 'Component Encountered a Problem'}
           </h3>
-          <p className="text-xs text-slate-300 max-w-sm mx-auto">
+          <p className="text-xs text-slate-500 max-w-sm mx-auto">
             {this.props.fallbackMessage || this.state.error?.message || 'An unexpected error occurred while rendering this section.'}
           </p>
           <button
             type="button"
             onClick={this.handleReset}
-            className="px-4 py-2 rounded-xl glass-pill-active font-bold text-xs flex items-center space-x-1.5 mx-auto active:scale-95 transition"
+            className="px-4 py-2 rounded-full glass-pill-active font-bold text-xs flex items-center space-x-1.5 mx-auto active:scale-95 transition"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Try Again</span>

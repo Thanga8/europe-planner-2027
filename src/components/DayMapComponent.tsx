@@ -201,14 +201,14 @@ export const DayMapComponent: React.FC<DayMapComponentProps> = ({ activeDay, day
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2.5">
-          <div className="p-2 rounded-xl bg-sky-400/20 border border-sky-300/35 text-sky-300">
+          <div className="p-2 rounded-xl pastel-sky text-sky-700">
             <Navigation className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-xs font-black uppercase tracking-wider text-white">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-900">
               Interactive Route Map
             </h3>
-            <span className="text-[10px] text-slate-300 font-bold block">
+            <span className="text-[10px] text-slate-500 font-bold block">
               {stops.length} Planned Stops for Day {activeDay.dayNumber}
             </span>
           </div>
@@ -218,7 +218,7 @@ export const DayMapComponent: React.FC<DayMapComponentProps> = ({ activeDay, day
           href={googleMapsRouteUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="px-3.5 py-1.5 rounded-xl glass-pill-active font-black text-[11px] flex items-center space-x-1.5 transition active:scale-95"
+          className="px-3.5 py-1.5 rounded-full glass-pill-active font-extrabold text-[11px] flex items-center space-x-1.5 transition active:scale-95"
           title="Open complete day route with all waypoints in Google Maps"
         >
           <span>Open Full Route</span>
@@ -227,29 +227,29 @@ export const DayMapComponent: React.FC<DayMapComponentProps> = ({ activeDay, day
       </div>
 
       {/* Map Canvas with OpenStreetMap tiles */}
-      <div className="relative rounded-2xl overflow-hidden border border-white/25 shadow-inner bg-slate-900 h-64 sm:h-72">
+      <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-inner bg-slate-100 h-64 sm:h-72">
         <div ref={mapContainerRef} className="w-full h-full z-0" />
 
         {/* Selected Stop Overlay Pill */}
         {selectedStop && (
-          <div className="absolute bottom-2.5 left-2.5 right-2.5 z-10 p-3 rounded-2xl bg-slate-950/85 backdrop-blur-xl shadow-xl border border-white/25 flex items-center justify-between text-xs animate-in fade-in">
+          <div className="absolute bottom-2.5 left-2.5 right-2.5 z-10 p-3 rounded-2xl bg-white/95 backdrop-blur-md shadow-lg border border-slate-200 flex items-center justify-between text-xs animate-in fade-in">
             <div className="truncate pr-2">
               <div className="flex items-center space-x-1.5">
                 {getCategoryIcon(selectedStop.category)}
-                <span className="text-[9px] uppercase font-black text-slate-300 tracking-wider">
+                <span className="text-[9px] uppercase font-black text-slate-500 tracking-wider">
                   {selectedStop.category === 'hotel' ? 'Accomodation' : selectedStop.category === 'station' ? 'Transit Station' : selectedStop.category === 'flight' ? 'Flight Hub' : 'Sightseeing / Activity'}
                 </span>
                 {selectedStop.time && (
-                  <span className="text-[9px] font-mono font-black text-sky-200 bg-sky-500/25 border border-sky-300/30 px-1.5 py-0.5 rounded-md">
+                  <span className="text-[9px] font-mono font-bold text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-md">
                     {selectedStop.time}
                   </span>
                 )}
               </div>
-              <p className="font-black text-white truncate text-xs mt-1">
+              <p className="font-extrabold text-slate-900 truncate text-xs mt-1">
                 {selectedStop.name}
               </p>
               {selectedStop.address && (
-                <span className="text-[10px] text-slate-300 font-semibold block truncate">
+                <span className="text-[10px] text-slate-500 font-semibold block truncate">
                   {selectedStop.address}
                 </span>
               )}
@@ -259,7 +259,7 @@ export const DayMapComponent: React.FC<DayMapComponentProps> = ({ activeDay, day
               href={`https://www.google.com/maps/search/?api=1&query=${selectedStop.lat},${selectedStop.lon}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3 py-1.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 text-sky-200 font-bold text-[11px] shrink-0 border border-sky-300/35 flex items-center space-x-1"
+              className="px-3 py-1.5 rounded-full glass-pill-active font-bold text-[11px] shrink-0 flex items-center space-x-1"
             >
               <span>Directions</span>
               <ChevronRight className="w-3 h-3" />
@@ -270,7 +270,7 @@ export const DayMapComponent: React.FC<DayMapComponentProps> = ({ activeDay, day
 
       {/* Numbered Stop Sequence Ribbon */}
       <div className="space-y-1.5">
-        <span className="text-[10px] font-black uppercase text-slate-300 tracking-wider block px-1">
+        <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider block px-1">
           Stop Sequence ({stops.length}):
         </span>
         <div className="flex space-x-2 overflow-x-auto pb-1 scrollbar-none text-xs">
@@ -286,14 +286,14 @@ export const DayMapComponent: React.FC<DayMapComponentProps> = ({ activeDay, day
                     mapInstanceRef.current.setView([stop.lat, stop.lon], 14, { animate: false });
                   }
                 }}
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl font-bold whitespace-nowrap transition active:scale-95 border ${
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-full font-bold whitespace-nowrap transition active:scale-95 ${
                   isSelected
                     ? 'glass-pill-active shadow-sm'
-                    : 'glass-subcard hover:bg-white/15 text-slate-200 border-white/20'
+                    : 'glass-pill hover:bg-slate-100'
                 }`}
               >
                 <span className={`w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center ${
-                  isSelected ? 'bg-white text-sky-900' : 'bg-white/15 text-white'
+                  isSelected ? 'bg-white text-[#fa7a35]' : 'bg-slate-200 text-slate-700'
                 }`}>
                   {idx + 1}
                 </span>

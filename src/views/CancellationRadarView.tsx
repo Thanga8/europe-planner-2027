@@ -13,28 +13,28 @@ import {
   X, 
   Sparkles, 
   Check,
-  Star,
   MapPin,
   ShieldCheck,
   Calendar,
   Eye,
-  Download,
   FileCheck,
   Loader2,
   Paperclip,
-  Search,
   RefreshCw,
   QrCode,
-  TrendingDown
+  TrendingDown,
+  Bed,
+  Plane,
+  Ticket
 } from 'lucide-react';
 import { useTrip } from '../context/TripContext';
 import { TripBookingItem, EncryptedDocumentAttachment } from '../types';
 import { fileToBase64 } from '../services/crypto';
-import { getItemImage } from '../data/travelImages';
 import { extractTextFromPdfFile, parseBookingText, ExtractedBookingData, CandidateAmount, cleanNumber } from '../services/pdfParser';
 import { DocumentViewerModal } from '../components/DocumentViewerModal';
 import { OntoPriceRadarCard } from '../components/OntoPriceRadarCard';
 import { evaluateOntoPriceDropAndRefund } from '../services/ontoPricingService';
+import { PastelHeroBanner } from '../components/PastelHeroBanner';
 
 interface CancellationRadarViewProps {
   onOpenPass?: (passId: string) => void;
@@ -476,390 +476,345 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
   };
 
   return (
-    <div className="space-y-6 pb-36 px-5 sm:px-6 pt-4 max-w-xl mx-auto">
-      {/* GetYourGuide Style Hero Banner */}
-      <div className={`p-6 sm:p-7 rounded-[2.2rem] transition-all ${
-        isEmergencyMode
-          ? 'bg-rose-950/60 backdrop-blur-2xl border border-rose-400/50 text-rose-100 shadow-[0_24px_48px_-12px_rgba(225,29,72,0.35)]'
-          : 'glass-card-elevated text-slate-100'
-      }`}>
-        <div className="flex items-start justify-between">
-          <div className="flex items-center space-x-3.5">
-            <div className={`p-3.5 rounded-2xl ${
-              isEmergencyMode 
-                ? 'bg-rose-500 text-white animate-pulse shadow-[0_0_20px_rgba(244,63,94,0.5)]' 
-                : 'bg-amber-400/20 text-amber-300 border border-amber-300/35'
-            }`}>
-              <AlertTriangle className="w-6 h-6" />
-            </div>
+    <div className="pb-32 px-5 sm:px-6 max-w-xl mx-auto">
+      {/* Scroll-to-Vanish Top Scenic Vector Illustration */}
+      <PastelHeroBanner scene="paris" />
+
+      <div className="space-y-5 relative -mt-2">
+        {/* Header & Emergency Mode Toggle */}
+        <div className={`p-5 sm:p-6 rounded-3xl transition-all ${
+          isEmergencyMode
+            ? 'pastel-peach border border-rose-300 shadow-sm'
+            : 'bg-white'
+        }`}>
+          <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="flex items-center space-x-2">
-                <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+              <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+                <h2 className="text-2xl font-black tracking-tight text-slate-900">
                   Cancellation Radar
                 </h2>
                 {isEmergencyMode && (
-                  <span className="text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full bg-rose-500 text-white">
+                  <span className="text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full bg-rose-600 text-white">
                     Emergency
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-300 font-bold mt-1">
-                {isEmergencyMode 
-                  ? 'Follow this runbook to cancel refundable bookings.' 
-                  : 'Track non-refundable risks & cutoff dates.'}
-              </p>
+              <div className="flex items-center space-x-2 mt-2 flex-wrap gap-y-1.5">
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full pastel-sky border inline-flex items-center space-x-1">
+                  <Calendar className="w-3 h-3" />
+                  <span>Feb 6–17</span>
+                </span>
+                <button
+                  onClick={() => setIsEmergencyMode(!isEmergencyMode)}
+                  className={`px-3 py-1 rounded-full text-[11px] font-black tracking-wide transition active:scale-95 border shrink-0 ${
+                    isEmergencyMode 
+                      ? 'bg-slate-900 text-white border-slate-900' 
+                      : 'pastel-peach hover:brightness-95'
+                  }`}
+                >
+                  {isEmergencyMode ? 'Exit Runbook' : '⚡ Visa Rejected?'}
+                </button>
+              </div>
             </div>
           </div>
 
-          <button
-            onClick={() => setIsEmergencyMode(!isEmergencyMode)}
-            className={`px-3.5 py-2 rounded-2xl text-xs font-black tracking-wide transition active:scale-95 border shrink-0 ${
-              isEmergencyMode 
-                ? 'bg-white/15 hover:bg-white/25 text-white border-white/30' 
-                : 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border-rose-300/35'
-            }`}
-          >
-            {isEmergencyMode ? 'Exit' : '⚡ Visa Rejected?'}
-          </button>
-        </div>
+          {/* 3 Pastel Bento Metric Tiles */}
+          <div className="grid grid-cols-3 gap-2.5 mt-5">
+            <div className="pastel-sky border p-3.5 rounded-2xl text-center">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider block opacity-75">Booked</span>
+              <span className="text-xl font-black text-slate-900 block mt-0.5">
+                {bookedItemsCount}/{totalItemsCount}
+              </span>
+              <span className="text-[10px] font-bold block mt-0.5 opacity-80">{pendingItemsCount} To Book</span>
+            </div>
 
-        {/* 3 Metric Pills (GYG Style) */}
-        <div className="grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/15">
-          <div className="glass-subcard p-4 rounded-2xl text-center">
-            <span className="text-[10px] text-slate-300 font-extrabold uppercase tracking-wider block">Booked</span>
-            <span className="text-xl sm:text-2xl font-black text-sky-300 block mt-1">
-              {bookedItemsCount}/{totalItemsCount}
-            </span>
-            <span className="text-[11px] text-slate-300 font-bold block mt-0.5">{pendingItemsCount} To Book</span>
+            <div className="pastel-mint border p-3.5 rounded-2xl text-center">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider block opacity-80">Refundable</span>
+              <span className="text-xl font-black text-slate-900 block mt-0.5">
+                ₹{(totalRefundableAtStakeINR / 100000).toFixed(2)}L
+              </span>
+              <span className="text-[10px] font-bold block mt-0.5 opacity-80">100% Safe</span>
+            </div>
+
+            <div className="pastel-peach border p-3.5 rounded-2xl text-center">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider block opacity-80">Non-Refund</span>
+              <span className="text-xl font-black text-slate-900 block mt-0.5">
+                ₹{(totalNonRefundableLossINR / 100000).toFixed(2)}L
+              </span>
+              <span className="text-[10px] font-bold block mt-0.5 opacity-80">At Risk</span>
+            </div>
           </div>
 
-          <div className="glass-subcard p-4 rounded-2xl text-center border-emerald-300/30">
-            <span className="text-[10px] text-emerald-300 font-extrabold uppercase tracking-wider block">Refundable</span>
-            <span className="text-xl sm:text-2xl font-black text-emerald-300 block mt-1">
-              ₹{(totalRefundableAtStakeINR / 100000).toFixed(2)}L
-            </span>
-            <span className="text-[11px] text-emerald-200/80 font-bold block mt-0.5">100% Protected</span>
-          </div>
-
-          <div className="glass-subcard p-4 rounded-2xl text-center border-rose-300/30">
-            <span className="text-[10px] text-rose-300 font-extrabold uppercase tracking-wider block">Non-Refund</span>
-            <span className="text-xl sm:text-2xl font-black text-rose-300 block mt-1">
-              ₹{(totalNonRefundableLossINR / 100000).toFixed(2)}L
-            </span>
-            <span className="text-[11px] text-rose-200/80 font-bold block mt-0.5">Peak Igloo</span>
-          </div>
-        </div>
-
-        {/* Onto Price Drop Opportunities Alert Banner */}
-        {totalOntoSavingsINR > 0 && (
-          <div className="mt-4 p-4 rounded-2xl bg-gradient-to-r from-emerald-500/80 to-teal-600/80 border border-emerald-300/40 text-white shadow-[0_12px_28px_-6px_rgba(16,185,129,0.35)] flex items-center justify-between animate-in fade-in">
-            <div className="flex items-center space-x-3">
-              <div className="p-2.5 rounded-xl bg-white/20 text-white shrink-0">
-                <TrendingDown className="w-5 h-5" />
+          {/* Onto Price Drop Opportunities Alert Banner */}
+          {totalOntoSavingsINR > 0 && (
+            <div className="mt-4 p-4 rounded-2xl pastel-mint border flex items-center justify-between animate-in fade-in">
+              <div className="flex items-center space-x-3">
+                <div className="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                  <TrendingDown className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-black tracking-tight text-slate-900">
+                    🎉 Onto Fare Radar: ₹{totalOntoSavingsINR.toLocaleString('en-IN')} Savings Available!
+                  </h4>
+                  <p className="text-[11px] text-emerald-900/80 font-semibold">
+                    {hotelDropOpportunities.length} stay(s) dropped in price with 100% free cancellation before cutoff.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h4 className="text-xs sm:text-sm font-black tracking-tight">
-                  🎉 Onto Fare Radar: ₹{totalOntoSavingsINR.toLocaleString('en-IN')} Rebook & Refund Savings Available!
-                </h4>
-                <p className="text-[11px] text-emerald-100 font-medium">
-                  {hotelDropOpportunities.length} hotel stay(s) dropped in price with 100% free cancellation active before cutoff.
+            </div>
+          )}
+        </div>
+
+        {/* Universal Instant PDF Scanner Banner */}
+        <div className="p-4 sm:p-5 rounded-3xl pastel-sky border relative overflow-hidden">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center space-x-3 min-w-0">
+              <div className="w-10 h-10 rounded-2xl bg-white border border-sky-200 text-[#fa7a35] flex items-center justify-center shrink-0 shadow-2xs">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-xs sm:text-sm font-black text-slate-900">
+                  Scan Any Booking PDF
+                </h3>
+                <p className="text-[11px] text-slate-600 font-medium truncate">
+                  Auto-extracts price, dates, PNR & cancellation rules.
                 </p>
               </div>
             </div>
-          </div>
-        )}
-      </div>
 
-      {/* Universal Instant PDF Scanner Banner */}
-      <div className="p-4 sm:p-5 rounded-[2rem] glass-card border border-sky-300/30 relative overflow-hidden group">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="p-2.5 rounded-2xl bg-sky-400/20 border border-sky-300/35 text-sky-300 shrink-0">
-              <Sparkles className="w-5 h-5" />
+            <label className="cursor-pointer shrink-0">
+              <span className="px-4 py-2 rounded-full glass-pill-active font-black text-xs transition active:scale-95 inline-flex items-center space-x-1.5">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Choose PDF</span>
+              </span>
+              <input 
+                type="file" 
+                accept="application/pdf,image/*" 
+                className="hidden" 
+                onChange={e => {
+                  if (e.target.files?.[0]) {
+                    handleUniversalPdfScan(e.target.files[0]);
+                  }
+                }} 
+              />
+            </label>
+          </div>
+
+          {isParsingPdf && (
+            <div className="mt-3 pt-3 border-t border-sky-200 flex items-center space-x-2 text-sky-900 text-xs font-bold animate-pulse">
+              <Loader2 className="w-4 h-4 animate-spin text-[#fa7a35]" />
+              <span>Reading booking voucher details on-device...</span>
             </div>
-            <div>
-              <h3 className="text-xs sm:text-sm font-black text-white">
-                Scan Any Booking PDF or Voucher
+          )}
+        </div>
+
+        {/* Emergency Visa Runbook (if activated) */}
+        {isEmergencyMode && (
+          <div className="p-5 sm:p-6 rounded-3xl pastel-peach border space-y-4">
+            <div className="flex items-center space-x-2 text-rose-800">
+              <Flame className="w-5 h-5" />
+              <h3 className="text-sm font-black uppercase tracking-wider">
+                Emergency Cancellation Runbook
               </h3>
-              <p className="text-[11px] text-slate-300 font-medium">
-                Auto-extracts hotel name, price, dates, PNR & cancellation policy directly from document.
-              </p>
+            </div>
+            <p className="text-xs text-rose-900 leading-relaxed font-semibold">
+              Cancel refundable items in this order before deadlines expire:
+            </p>
+
+            <div className="space-y-3">
+              {sortedBookings
+                .filter(b => b.isRefundable && (b.bookingStatus === 'confirmed' || b.bookingStatus === 'reserved'))
+                .map((item, idx) => (
+                  <div key={item.id} className="p-4 rounded-2xl bg-white border border-rose-200 flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] font-black text-rose-700 uppercase">Priority #{idx + 1}</span>
+                      <h4 className="text-sm font-black text-slate-900">{item.title}</h4>
+                      <p className="text-xs text-slate-500 font-medium">{item.provider}</p>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-sm font-black text-emerald-700 block">
+                        +₹{((item.bookedCostINR ?? item.plannedCostINR) - (item.cancellationFeeINR || 0)).toLocaleString('en-IN')}
+                      </span>
+                      <button
+                        onClick={() => toggleItemBookedStatus(item)}
+                        className="mt-1 px-3 py-1 rounded-full bg-rose-600 text-white font-bold text-[10px]"
+                      >
+                        Cancel Now
+                      </button>
+                    </div>
+                  </div>
+                ))}
             </div>
           </div>
-
-          <label className="cursor-pointer shrink-0 ml-3">
-            <span className="px-3.5 py-2 rounded-2xl glass-pill-active font-black text-xs transition active:scale-95 inline-flex items-center space-x-1.5">
-              <Upload className="w-3.5 h-3.5 text-sky-200" />
-              <span>Choose PDF</span>
-            </span>
-            <input 
-              type="file" 
-              accept="application/pdf,image/*" 
-              className="hidden" 
-              onChange={e => {
-                if (e.target.files?.[0]) {
-                  handleUniversalPdfScan(e.target.files[0]);
-                }
-              }} 
-            />
-          </label>
-        </div>
-
-        {isParsingPdf && (
-          <div className="mt-3 pt-3 border-t border-white/15 flex items-center space-x-2 text-sky-200 text-xs font-bold animate-pulse">
-            <Loader2 className="w-4 h-4 animate-spin text-sky-300" />
-            <span>Reading and analyzing booking voucher details with on-device parser...</span>
-          </div>
         )}
-      </div>
 
-      {/* Emergency Visa Runbook (if activated) */}
-      {isEmergencyMode && (
-        <div className="p-6 rounded-[2.2rem] bg-rose-950/60 backdrop-blur-2xl border border-rose-400/40 space-y-4 shadow-xl">
-          <div className="flex items-center space-x-2 text-rose-300">
-            <Flame className="w-5 h-5" />
-            <h3 className="text-sm font-black uppercase tracking-wider">
-              Emergency Cancellation Runbook
-            </h3>
-          </div>
-          <p className="text-xs text-rose-100 leading-relaxed font-semibold">
-            Cancel refundable items in this order before deadlines expire:
-          </p>
-
-          <div className="space-y-3">
-            {sortedBookings
-              .filter(b => b.isRefundable && (b.bookingStatus === 'confirmed' || b.bookingStatus === 'reserved'))
-              .map((item, idx) => (
-                <div key={item.id} className="p-4 rounded-2xl glass-subcard flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] font-black text-rose-300 uppercase">Priority #{idx + 1}</span>
-                    <h4 className="text-sm font-black text-white">{item.title}</h4>
-                    <p className="text-xs text-slate-300 font-medium">{item.provider}</p>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-sm font-black text-emerald-300 block">
-                      +₹{((item.bookedCostINR ?? item.plannedCostINR) - (item.cancellationFeeINR || 0)).toLocaleString('en-IN')}
-                    </span>
-                    <button
-                      onClick={() => toggleItemBookedStatus(item)}
-                      className="mt-1 px-3 py-1 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-white font-bold text-[10px]"
-                    >
-                      Cancel Now
-                    </button>
-                  </div>
-                </div>
-              ))}
-          </div>
-        </div>
-      )}
-
-      {/* GetYourGuide Style Horizontal Filter Carousel */}
-      <div className="flex space-x-2.5 overflow-x-auto pb-1 text-xs scrollbar-none">
-        {[
-          { id: 'to_book', label: `⏳ To Book (${pendingItemsCount})` },
-          { id: 'booked', label: `✅ Booked (${bookedItemsCount})` },
-          { id: 'critical', label: '🚨 Critical Cutoff' },
-          { id: 'all', label: `All (${totalItemsCount})` },
-        ].map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => {
-              setFilterType(tab.id as any);
-              setShowAllItems(false);
-            }}
-            className={`px-4 py-2.5 rounded-2xl whitespace-nowrap transition font-black text-xs active:scale-95 ${
-              filterType === tab.id
-                ? 'glass-pill-active'
-                : 'glass-pill text-slate-200 hover:text-white'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* GetYourGuide Style Activity & Travel Cards (Visual Banners + Cancellation Pill) */}
-      <div className="space-y-6">
-        {displayedBookings.map(item => {
-          const status = getDeadlineStatus(item.cancellationDeadline);
-          const isBooked = item.bookingStatus === 'confirmed' || item.bookingStatus === 'reserved';
-          const isExpanded = expandedItemId === item.id;
-          const imageUrl = getItemImage(item.id, item.title, item.category, item.location);
-          const ontoEval = item.category === 'stay' ? evaluateOntoPriceDropAndRefund(item) : null;
-
-          return (
-            <div
-              key={item.id}
-              className="rounded-[2.2rem] overflow-hidden glass-card hover:brightness-105 transition-all duration-200 group"
+        {/* Sunny Pastel Horizontal Filter Carousel */}
+        <div className="flex space-x-2 overflow-x-auto pb-1 text-xs scrollbar-none">
+          {[
+            { id: 'to_book', label: `To Book (${pendingItemsCount})` },
+            { id: 'booked', label: `Booked (${bookedItemsCount})` },
+            { id: 'critical', label: 'Critical Cutoff' },
+            { id: 'all', label: `All (${totalItemsCount})` },
+          ].map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => {
+                setFilterType(tab.id as any);
+                setShowAllItems(false);
+              }}
+              className={`px-4 py-2 rounded-full whitespace-nowrap transition font-black text-xs active:scale-95 ${
+                filterType === tab.id
+                  ? 'glass-pill-active'
+                  : 'glass-pill text-slate-700 hover:text-slate-900'
+              }`}
             >
-              {/* Photo Banner with Badges (GetYourGuide Iconic Signature) */}
-              <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-slate-900">
-                <img 
-                  src={imageUrl} 
-                  alt={item.title} 
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  loading="lazy"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&auto=format&fit=crop&q=80';
-                  }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/20 to-black/30" />
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
-                {/* Top Floating Badges */}
-                <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
-                  {/* Cancellation Pill */}
-                  {!isBooked ? (
-                    <span className="px-3 py-1.5 rounded-full bg-slate-900/85 backdrop-blur-md text-amber-300 text-[11px] font-black uppercase tracking-wider shadow-sm flex items-center space-x-1.5 border border-amber-400/30">
-                      <Clock className="w-3.5 h-3.5 text-amber-400" />
-                      <span>To Book • Pending</span>
-                    </span>
-                  ) : !item.isRefundable ? (
-                    <span className="px-3 py-1.5 rounded-full bg-rose-600/90 backdrop-blur-md text-white text-[11px] font-black uppercase tracking-wider shadow-sm flex items-center space-x-1">
-                      <span>🔒 Non-Refundable</span>
-                    </span>
-                  ) : (
-                    <span className={`px-3 py-1.5 rounded-full backdrop-blur-md text-[11px] font-black shadow-sm flex items-center space-x-1 ${
-                      status.urgency === 'critical'
-                        ? 'bg-rose-600 text-white animate-pulse'
-                        : status.urgency === 'warning'
-                        ? 'bg-amber-500/95 text-white'
-                        : 'bg-emerald-600/90 text-white'
-                    }`}>
-                      <ShieldCheck className="w-3.5 h-3.5 inline mr-1" />
-                      <span>{status.label}</span>
-                    </span>
-                  )}
+        {/* Minimal Photo-Free Crisp White Booking Cards */}
+        <div className="space-y-4">
+          {displayedBookings.map(item => {
+            const status = getDeadlineStatus(item.cancellationDeadline);
+            const isBooked = item.bookingStatus === 'confirmed' || item.bookingStatus === 'reserved';
+            const isExpanded = expandedItemId === item.id;
+            const ontoEval = item.category === 'stay' ? evaluateOntoPriceDropAndRefund(item) : null;
+            const CatIcon = item.category === 'stay' ? Bed : item.category === 'flight' ? Plane : Ticket;
+            const catPastel = item.category === 'stay' ? 'pastel-peach' : item.category === 'flight' ? 'pastel-sky' : 'pastel-butter';
 
-                  {/* Category Pill & Onto Drop Alert */}
-                  <div className="flex items-center space-x-1.5">
-                    {ontoEval?.status === 'REBOOK_AND_REFUND' && (
-                      <span className="px-3 py-1.5 rounded-full bg-emerald-600/95 backdrop-blur-md text-white text-[11px] font-black uppercase tracking-wider shadow-sm flex items-center space-x-1 animate-pulse">
-                        <TrendingDown className="w-3.5 h-3.5" />
-                        <span>Save ₹{ontoEval.priceDiffINR.toLocaleString('en-IN')}</span>
+            return (
+              <div
+                key={item.id}
+                className="rounded-3xl p-5 glass-card hover:shadow-md transition-all duration-200 space-y-3.5"
+              >
+                {/* Top Status & Price Strip */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start space-x-3 min-w-0">
+                    <div className={`w-10 h-10 rounded-full border flex items-center justify-center shrink-0 ${catPastel}`}>
+                      <CatIcon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center space-x-1.5 flex-wrap gap-y-1">
+                        {!isBooked ? (
+                          <span className="px-2.5 py-0.5 rounded-full pastel-butter border text-[10px] font-black uppercase">
+                            To Book
+                          </span>
+                        ) : !item.isRefundable ? (
+                          <span className="px-2.5 py-0.5 rounded-full pastel-peach border text-[10px] font-black uppercase">
+                            Non-Refundable
+                          </span>
+                        ) : (
+                          <span className={`px-2.5 py-0.5 rounded-full border text-[10px] font-black ${
+                            status.urgency === 'critical'
+                              ? 'pastel-peach animate-pulse'
+                              : status.urgency === 'warning'
+                              ? 'pastel-butter'
+                              : 'pastel-mint'
+                          }`}>
+                            {status.label}
+                          </span>
+                        )}
+                        <span className="text-[10px] font-bold text-slate-400 uppercase capitalize">
+                          • {item.category}
+                        </span>
+                      </div>
+
+                      <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-snug mt-1">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs text-slate-500 font-semibold truncate flex items-center space-x-1 mt-0.5">
+                        <MapPin className="w-3 h-3 text-[#fa7a35] shrink-0" />
+                        <span className="truncate">
+                          {item.location.split(',')[0]} • {item.nightsCount && item.nightsCount > 1 ? `${item.nightsCount} Nights` : `Day ${item.dayNumber}`} • {item.provider}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <span className="text-lg font-black text-slate-900 block">
+                      ₹{(item.bookedCostINR ?? item.plannedCostINR).toLocaleString('en-IN')}
+                    </span>
+                    {item.bookedCurrency && item.bookedCurrency !== 'INR' && item.bookedCostOriginal && (
+                      <span className="text-[10px] font-bold text-slate-500 block">
+                        ({item.bookedCostOriginal} {item.bookedCurrency})
                       </span>
                     )}
-                    <span className="px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[11px] font-extrabold uppercase tracking-wider capitalize">
-                      {item.category}
-                    </span>
                   </div>
                 </div>
 
-                {/* Bottom Overlay Info */}
-                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-white">
-                  <div className="flex items-center space-x-1.5 text-xs font-bold text-white/90">
-                    <MapPin className="w-3.5 h-3.5 text-sky-400" />
-                    <span>{item.location.split(',')[0]}</span>
+                {/* Onto Price Drop Highlight Pill */}
+                {ontoEval?.status === 'REBOOK_AND_REFUND' && (
+                  <div className="px-3 py-1.5 rounded-full pastel-mint border text-[11px] font-black inline-flex items-center space-x-1.5">
+                    <TrendingDown className="w-3.5 h-3.5" />
+                    <span>Onto Fare Radar • Save ₹{ontoEval.priceDiffINR.toLocaleString('en-IN')}</span>
                   </div>
-                  <div className="flex items-center space-x-1 text-amber-300 text-xs font-black">
-                    <Star className="w-3.5 h-3.5 fill-amber-300" />
-                    <span>4.9</span>
-                    <span className="text-white/80 font-medium">
-                      • {item.nightsCount && item.nightsCount > 1 
-                          ? `Days ${item.mergedDayNumbers ? item.mergedDayNumbers.join(', ') : item.dayNumber} (${item.nightsCount} Nights)` 
-                          : `Day ${item.dayNumber}`}
-                    </span>
-                  </div>
-                </div>
-              </div>
+                )}
 
-              {/* Card Body with Big Typography & Clean Details */}
-              <div className="p-6">
-                <div className="space-y-1">
-                  <h3 className="text-lg sm:text-xl font-black text-white tracking-tight leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-300 font-semibold truncate">
-                    Provided by {item.provider}
-                  </p>
-                </div>
-
-                {/* Attached Voucher Badge (Saved Document Indicator) */}
+                {/* Attached Voucher Badge */}
                 {item.attachment && (
-                  <div className="mt-3 p-3 rounded-2xl bg-sky-500/15 border border-sky-300/30 flex items-center justify-between">
-                    <div className="flex items-center space-x-2 text-sky-100 text-xs font-bold truncate">
-                      <Paperclip className="w-4 h-4 text-sky-300 shrink-0" />
+                  <div className="p-3 rounded-2xl pastel-sky border flex items-center justify-between gap-2">
+                    <div className="flex items-center space-x-2 text-sky-950 text-xs font-bold truncate">
+                      <Paperclip className="w-4 h-4 text-sky-700 shrink-0" />
                       <span className="truncate">{item.attachment.fileName}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setActiveViewingAttachment(item.attachment!)}
-                      className="px-3 py-1.5 rounded-xl glass-pill-active text-[11px] font-black shrink-0 flex items-center space-x-1 transition"
+                      className="px-3 py-1 rounded-full glass-pill-active text-[11px] font-black shrink-0 flex items-center space-x-1 transition"
                     >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>View Voucher</span>
+                      <Eye className="w-3 h-3" />
+                      <span>View</span>
                     </button>
                   </div>
                 )}
 
-                {/* Price & Action Row (GYG Style) */}
-                <div className="mt-4 pt-4 border-t border-white/15 flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] text-slate-300/80 font-bold uppercase tracking-wider block">Total Price</span>
-                    <span className="text-xl font-black text-white block">
-                      ₹{(item.bookedCostINR ?? item.plannedCostINR).toLocaleString('en-IN')}
-                    </span>
-                    {item.bookedCurrency && item.bookedCurrency !== 'INR' && item.bookedCostOriginal && (
-                      <span className="text-[10px] font-bold text-slate-300 block">
-                        ({item.bookedCostOriginal} {item.bookedCurrency})
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center space-x-2">
-                    <button
-                      onClick={() => toggleItemBookedStatus(item)}
-                      className={`px-3.5 py-2 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center space-x-1.5 transition active:scale-95 border ${
-                        isBooked
-                          ? 'bg-emerald-500/20 text-emerald-200 border-emerald-300/35'
-                          : 'bg-amber-500/20 text-amber-200 border-amber-300/35'
-                      }`}
-                    >
-                      {isBooked ? <Check className="w-4 h-4 text-emerald-300" /> : <Clock className="w-4 h-4 text-amber-300" />}
-                      <span>{isBooked ? 'Booked' : 'To Book'}</span>
-                    </button>
-
-                    <button
-                      onClick={() => openImporterFor(item)}
-                      className="p-2.5 rounded-2xl glass-subcard hover:bg-white/15 text-sky-300 active:scale-95 transition flex items-center space-x-1"
-                      title="Upload Ticket Voucher & Cancellation Policy"
-                    >
-                      <Upload className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Expandable policy info & quick edit link */}
-                <div className="mt-3 flex items-center justify-between text-xs text-slate-300 font-semibold pt-1">
-                  <span className="font-mono">
+                {/* Quick Action Bar */}
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                  <span className="font-mono text-xs text-slate-500 font-semibold">
                     Ref: {vaultSecurity.hideSensitive 
                       ? (item.confirmationNumber ? '••••••' + item.confirmationNumber.slice(-3) : 'Pending')
                       : (item.confirmationNumber || 'Pending')}
                   </span>
 
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-1.5 flex-wrap gap-y-1">
                     {item.passId && onOpenPass && (
                       <button
                         type="button"
                         onClick={() => onOpenPass(item.passId!)}
-                        className="text-indigo-200 hover:text-white font-black flex items-center space-x-1 text-[11px] bg-indigo-500/20 hover:bg-indigo-500/30 px-2 py-1 rounded-xl border border-indigo-300/30 transition active:scale-95"
-                        title="View Gate Pass & Turnstile QR in Wallet"
+                        className="text-sky-900 font-black flex items-center space-x-1 text-[11px] pastel-sky border px-2.5 py-1 rounded-full transition active:scale-95"
                       >
-                        <QrCode className="w-3.5 h-3.5 text-indigo-300" />
-                        <span>Wallet Pass</span>
+                        <QrCode className="w-3 h-3" />
+                        <span>Pass</span>
                       </button>
                     )}
+
+                    <button
+                      onClick={() => toggleItemBookedStatus(item)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-black flex items-center space-x-1 transition active:scale-95 border ${
+                        isBooked ? 'pastel-mint' : 'pastel-butter'
+                      }`}
+                    >
+                      {isBooked ? <Check className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
+                      <span>{isBooked ? 'Booked' : 'To Book'}</span>
+                    </button>
+
                     <button
                       onClick={() => openImporterFor(item)}
-                      className="text-emerald-300 hover:text-emerald-200 font-black flex items-center space-x-1 text-[11px] underline decoration-emerald-400/50 underline-offset-2"
+                      className="px-2.5 py-1 rounded-full glass-pill text-slate-800 font-bold text-[11px] flex items-center space-x-1 active:scale-95 transition"
+                      title="Upload Ticket Voucher & Cancellation Policy"
                     >
-                      <span>Update Terms & Voucher</span>
+                      <Upload className="w-3 h-3 text-[#fa7a35]" />
+                      <span>Terms</span>
                     </button>
+
                     <button
                       onClick={() => setExpandedItemId(isExpanded ? null : item.id)}
-                      className="text-sky-300 hover:text-white font-black flex items-center space-x-1"
+                      className="text-slate-700 hover:text-slate-900 font-black flex items-center space-x-0.5 text-[11px] px-1.5 py-1"
                     >
                       <span>{isExpanded ? 'Hide' : 'Policy'}</span>
-                      {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                     </button>
                   </div>
                 </div>
@@ -875,11 +830,11 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
 
                 {/* Collapsible Details */}
                 {isExpanded && (
-                  <div className="mt-3 p-4 rounded-2xl glass-subcard space-y-2 text-xs text-slate-200 font-medium animate-in fade-in">
+                  <div className="p-4 rounded-2xl glass-subcard space-y-2 text-xs text-slate-700 font-medium animate-in fade-in">
                     <p>
-                      <strong className="text-white">Cancellation Policy:</strong>{' '}
+                      <strong className="text-slate-900">Cancellation Policy:</strong>{' '}
                       {!isBooked ? (
-                        <span className="text-amber-300 font-bold">
+                        <span className="text-[#c2410c] font-bold">
                           Not booked yet — cancellation terms will apply once reserved.
                         </span>
                       ) : (
@@ -887,106 +842,105 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                       )}
                     </p>
                     {isBooked && item.cancellationDeadline && (
-                      <p className="text-slate-300">
-                        <strong className="text-white">Cutoff:</strong> {new Date(item.cancellationDeadline).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                      <p className="text-slate-600">
+                        <strong className="text-slate-900">Cutoff:</strong> {new Date(item.cancellationDeadline).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </p>
                     )}
                     {item.emergencyContact && (
-                      <p className="text-sky-300 font-bold">Emergency Helpline: {item.emergencyContact}</p>
+                      <p className="text-sky-800 font-bold">Emergency Helpline: {item.emergencyContact}</p>
                     )}
                   </div>
                 )}
               </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* "View All" progressive disclosure toggle if filtered list > 3 */}
-      {filteredBookings.length > 3 && (
-        <div className="text-center pt-2">
-          <button
-            onClick={() => setShowAllItems(!showAllItems)}
-            className="px-6 py-3 rounded-2xl glass-pill text-slate-100 font-black text-xs transition active:scale-95"
-          >
-            {showAllItems ? 'Show Top 3 Items' : `View All ${filteredBookings.length} Bookings`}
-          </button>
-        </div>
-      )}
-
-      {/* Compact Schengen Visa Milestone Card */}
-      <div className="p-6 rounded-[2.2rem] glass-card-elevated space-y-3.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="p-2.5 rounded-2xl bg-sky-400/20 border border-sky-300/30 text-sky-300">
-              <FileText className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-sm font-black text-white uppercase tracking-wider">
-                Schengen Visa Milestone
-              </h3>
-              <p className="text-xs text-slate-300 font-semibold">
-                VFS: {new Date(visaState.vfsAppointmentDate).toLocaleDateString('en-GB')} • Decision Safe: {new Date(visaState.decisionDeadlineDate).toLocaleDateString('en-GB')}
-              </p>
-            </div>
-          </div>
-          
-          <button
-            onClick={() => setShowVisaDetails(!showVisaDetails)}
-            className="p-2 rounded-xl glass-subcard text-slate-200 hover:text-white"
-          >
-            {showVisaDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-          </button>
+            );
+          })}
         </div>
 
-        {/* Expandable Schengen Checklist */}
-        {showVisaDetails && (
-          <div className="space-y-2 pt-2 border-t border-white/15 animate-in fade-in">
-            {visaState.checklists.map(chk => (
-              <button
-                key={chk.id}
-                onClick={() => toggleTaskCompleted(chk.id)}
-                className="w-full p-3 rounded-2xl text-left text-xs flex items-center space-x-3 glass-subcard hover:bg-white/10"
-              >
-                {chk.completed ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                ) : (
-                  <div className="w-5 h-5 rounded-full border-2 border-slate-400 shrink-0" />
-                )}
-                <span className={`text-xs flex-1 ${chk.completed ? 'line-through text-slate-400 font-medium' : 'font-bold text-slate-100'}`}>
-                  {chk.task}
-                </span>
-              </button>
-            ))}
+        {/* "View All" toggle */}
+        {filteredBookings.length > 3 && (
+          <div className="text-center pt-1">
+            <button
+              onClick={() => setShowAllItems(!showAllItems)}
+              className="px-6 py-3 rounded-full glass-pill text-slate-800 font-black text-xs transition active:scale-95"
+            >
+              {showAllItems ? 'Show Top 3 Items' : `View All ${filteredBookings.length} Bookings`}
+            </button>
           </div>
         )}
+
+        {/* Compact Schengen Visa Milestone Card */}
+        <div className="p-5 sm:p-6 rounded-3xl glass-card space-y-3.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 rounded-full pastel-sky border flex items-center justify-center">
+                <FileText className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">
+                  Schengen Visa Milestone
+                </h3>
+                <p className="text-xs text-slate-500 font-semibold">
+                  VFS: {new Date(visaState.vfsAppointmentDate).toLocaleDateString('en-GB')} • Decision Safe: {new Date(visaState.decisionDeadlineDate).toLocaleDateString('en-GB')}
+                </p>
+              </div>
+            </div>
+            
+            <button
+              onClick={() => setShowVisaDetails(!showVisaDetails)}
+              className="p-2 rounded-full bg-slate-100 text-slate-700 hover:text-slate-900"
+            >
+              {showVisaDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+          </div>
+
+          {showVisaDetails && (
+            <div className="space-y-2 pt-2 border-t border-slate-100 animate-in fade-in">
+              {visaState.checklists.map(chk => (
+                <button
+                  key={chk.id}
+                  onClick={() => toggleTaskCompleted(chk.id)}
+                  className="w-full p-3 rounded-2xl text-left text-xs flex items-center space-x-3 glass-subcard hover:bg-slate-100/70"
+                >
+                  {chk.completed ? (
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                  ) : (
+                    <div className="w-5 h-5 rounded-full border-2 border-slate-300 shrink-0" />
+                  )}
+                  <span className={`text-xs flex-1 ${chk.completed ? 'line-through text-slate-400 font-medium' : 'font-bold text-slate-900'}`}>
+                    {chk.task}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Quick Self-Upload & Refundability Terms Modal */}
       {isImporterOpen && selectedItemToImport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-4 sm:p-5 animate-in fade-in">
-          <div className="glass-card-elevated rounded-[2.5rem] w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 sm:p-7 text-slate-100 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 sm:p-5 animate-in fade-in">
+          <div className="glass-card-elevated rounded-[2.2rem] w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 sm:p-7 text-slate-900 shadow-2xl relative">
             <button
               onClick={() => setIsImporterOpen(false)}
-              className="absolute top-5 right-5 p-2 rounded-full text-slate-300 hover:text-white bg-white/10 border border-white/20"
+              className="absolute top-5 right-5 p-2 rounded-full text-slate-500 hover:text-slate-900 bg-slate-100"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center space-x-3 text-sky-300 mb-1">
+            <div className="flex items-center space-x-2.5 text-[#fa7a35] mb-1">
               <Sparkles className="w-5 h-5" />
-              <h3 className="text-base sm:text-lg font-black text-white">Upload Voucher & Update Terms</h3>
+              <h3 className="text-base sm:text-lg font-black text-slate-900">Upload Voucher & Update Terms</h3>
             </div>
-            <p className="text-xs text-slate-300 mb-3 font-semibold">
-              Updating <strong className="text-white">{selectedItemToImport.title}</strong>
+            <p className="text-xs text-slate-500 mb-3 font-semibold">
+              Updating <strong className="text-slate-900">{selectedItemToImport.title}</strong>
             </p>
 
             {/* Document Role Clarification Banner */}
-            <div className="p-3 mb-4 rounded-2xl bg-indigo-500/15 border border-indigo-300/30 text-[11px] text-indigo-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="p-3 mb-4 rounded-2xl pastel-sky border text-[11px] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center space-x-2">
-                <FileText className="w-4 h-4 text-indigo-300 shrink-0" />
+                <FileText className="w-4 h-4 shrink-0" />
                 <span>
-                  <strong className="text-white">Financial Voucher / Invoice:</strong> Records cost paid, cancellation deadlines & refund terms.
+                  <strong>Financial Voucher / Invoice:</strong> Records cost paid, cancellation deadlines & refund terms.
                 </span>
               </div>
               {selectedItemToImport?.passId && onOpenPass && (
@@ -997,16 +951,16 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                     setIsImporterOpen(false);
                     onOpenPass(passId);
                   }}
-                  className="text-indigo-200 hover:text-white font-black flex items-center space-x-1 shrink-0 bg-white/15 px-2 py-1 rounded-lg border border-white/25 text-[10px] active:scale-95 transition"
+                  className="text-slate-900 font-black flex items-center space-x-1 shrink-0 bg-white px-2.5 py-1 rounded-full border border-sky-200 text-[10px] active:scale-95 transition"
                 >
-                  <QrCode className="w-3 h-3 text-indigo-300" />
-                  <span>Go to Boarding Pass in Wallet →</span>
+                  <QrCode className="w-3 h-3 text-[#fa7a35]" />
+                  <span>Go to Wallet Pass →</span>
                 </button>
               )}
             </div>
 
             {importStatus && (
-              <div className="p-3.5 mb-4 rounded-2xl bg-emerald-500/20 border border-emerald-300/40 text-emerald-200 text-xs font-bold flex items-center space-x-2 animate-in fade-in">
+              <div className="p-3.5 mb-4 rounded-2xl pastel-mint border text-xs font-bold flex items-center space-x-2 animate-in fade-in">
                 <Check className="w-4 h-4 shrink-0" />
                 <span>{importStatus}</span>
               </div>
@@ -1014,23 +968,23 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
 
             {/* Extracted Details Notice from PDF */}
             {extractedNotice && (
-              <div className="p-4 mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-300/35 text-emerald-100 text-xs space-y-1.5 animate-in fade-in">
-                <div className="flex items-center space-x-1.5 text-emerald-300 font-black">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+              <div className="p-4 mb-4 rounded-2xl pastel-mint border text-xs space-y-1.5 animate-in fade-in">
+                <div className="flex items-center space-x-1.5 font-black">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                   <span>Voucher PDF Data Extracted Successfully!</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] font-semibold text-emerald-100">
+                <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] font-semibold">
                   {extractedNotice.detectedProvider && (
-                    <div>Provider: <strong className="text-white">{extractedNotice.detectedProvider}</strong></div>
+                    <div>Provider: <strong className="text-slate-900">{extractedNotice.detectedProvider}</strong></div>
                   )}
                   {extractedNotice.detectedPriceINR && (
-                    <div>Amount: <strong className="text-white">₹{extractedNotice.detectedPriceINR.toLocaleString('en-IN')}</strong></div>
+                    <div>Amount: <strong className="text-slate-900">₹{extractedNotice.detectedPriceINR.toLocaleString('en-IN')}</strong></div>
                   )}
                   {extractedNotice.detectedPNR && (
-                    <div>Ref / PNR: <strong className="font-mono text-white">{extractedNotice.detectedPNR}</strong></div>
+                    <div>Ref / PNR: <strong className="font-mono text-slate-900">{extractedNotice.detectedPNR}</strong></div>
                   )}
                   {extractedNotice.detectedCheckInDate && (
-                    <div>Date: <strong className="text-white">{extractedNotice.detectedCheckInDate}</strong></div>
+                    <div>Date: <strong className="text-slate-900">{extractedNotice.detectedCheckInDate}</strong></div>
                   )}
                 </div>
               </div>
@@ -1038,32 +992,32 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
 
             {/* Date Sanity Check Discrepancy Alert */}
             {dateDiscrepancy && (
-              <div className="p-4 mb-4 rounded-2xl bg-amber-500/15 border border-amber-300/40 text-amber-100 text-xs space-y-3 animate-in fade-in">
-                <div className="flex items-center space-x-2 text-amber-300 font-black">
-                  <AlertTriangle className="w-5 h-5 text-amber-300 shrink-0" />
+              <div className="p-4 mb-4 rounded-2xl pastel-butter border text-xs space-y-3 animate-in fade-in">
+                <div className="flex items-center space-x-2 font-black">
+                  <AlertTriangle className="w-5 h-5 text-[#fa7a35] shrink-0" />
                   <span className="text-sm">Date Sanity Check: Voucher Date Discrepancy</span>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-950/45 border border-amber-300/25">
+                <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-white border border-amber-200">
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block">Document Voucher Date</span>
-                    <span className="font-mono font-black text-rose-300 text-xs">{dateDiscrepancy.voucherDate}</span>
+                    <span className="text-[10px] text-slate-500 uppercase font-bold block">Document Voucher Date</span>
+                    <span className="font-mono font-black text-rose-700 text-xs">{dateDiscrepancy.voucherDate}</span>
                     {dateDiscrepancy.targetDayNumber && (
-                      <span className="text-[10px] text-slate-300 font-bold block">
+                      <span className="text-[10px] text-slate-600 font-bold block">
                         Day {dateDiscrepancy.targetDayNumber}: {dateDiscrepancy.targetDayTitle}
                       </span>
                     )}
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-bold block">Current Booking Schedule</span>
-                    <span className="font-mono font-black text-white text-xs">{dateDiscrepancy.bookingDate}</span>
-                    <span className="text-[10px] text-slate-300 font-bold block">
+                    <span className="text-[10px] text-slate-500 uppercase font-bold block">Current Booking Schedule</span>
+                    <span className="font-mono font-black text-slate-900 text-xs">{dateDiscrepancy.bookingDate}</span>
+                    <span className="text-[10px] text-slate-600 font-bold block">
                       Day {selectedItemToImport.dayNumber}: {selectedItemToImport.title}
                     </span>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-amber-100 font-semibold leading-relaxed">
+                <p className="text-[11px] font-semibold leading-relaxed">
                   The voucher date differs from your current planned itinerary. Choose how you would like to proceed:
                 </p>
 
@@ -1079,7 +1033,7 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                         } : null);
                         setDateDiscrepancy(null);
                       }}
-                      className="w-full py-2.5 px-3 rounded-xl bg-amber-500/80 hover:bg-amber-500 text-white font-black text-xs transition active:scale-95 flex items-center justify-center space-x-1.5"
+                      className="w-full py-2.5 px-3 rounded-full glass-pill-active font-black text-xs transition active:scale-95 flex items-center justify-center space-x-1.5"
                     >
                       <Check className="w-4 h-4" />
                       <span>Align Booking to Voucher Date (Move to Day {dateDiscrepancy.targetDayNumber})</span>
@@ -1089,7 +1043,7 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                   <button
                     type="button"
                     onClick={() => setDateDiscrepancy(null)}
-                    className="w-full py-2 px-3 rounded-xl glass-subcard hover:bg-white/15 text-slate-100 font-bold text-xs transition"
+                    className="w-full py-2 px-3 rounded-full bg-white text-slate-800 font-bold text-xs border border-amber-200 transition"
                   >
                     Keep Existing Itinerary Date ({dateDiscrepancy.bookingDate})
                   </button>
@@ -1100,7 +1054,7 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                       setIsImporterOpen(false);
                       setDateDiscrepancy(null);
                     }}
-                    className="w-full py-1.5 px-3 text-slate-300 hover:text-rose-300 font-bold text-[11px] transition text-center"
+                    className="w-full py-1.5 px-3 text-slate-500 hover:text-rose-700 font-bold text-[11px] transition text-center"
                   >
                     Stop Upload & Cancel
                   </button>
@@ -1112,11 +1066,11 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
               {/* Hotel / Booking Name & Dates Section */}
               <div className="p-4 rounded-2xl glass-subcard space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-white font-black text-xs uppercase tracking-wider">
+                  <label className="text-slate-900 font-black text-xs uppercase tracking-wider">
                     {selectedItemToImport.category === 'stay' ? 'Hotel / Accommodation Name' : 'Booking Name'}
                   </label>
-                  <span className="text-[10px] font-bold text-sky-300 bg-sky-400/15 px-2 py-0.5 rounded-md border border-sky-300/30">
-                    Used for Onto Fare Radar
+                  <span className="text-[10px] font-bold pastel-sky px-2 py-0.5 rounded-full border">
+                    Onto Fare Radar
                   </span>
                 </div>
                 <input
@@ -1124,12 +1078,12 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                   value={importTitle}
                   onChange={e => setImportTitle(e.target.value)}
                   placeholder="e.g. Hotel Malte Opera Paris"
-                  className="w-full glass-input rounded-xl px-3.5 py-2.5 font-black text-sm focus:outline-hidden focus:ring-2 focus:ring-sky-400"
+                  className="w-full glass-input rounded-xl px-3.5 py-2.5 font-black text-sm focus:outline-hidden focus:ring-2 focus:ring-[#fa7a35]"
                 />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                   <div>
-                    <label className="text-slate-300 font-bold text-[11px] block mb-1">
+                    <label className="text-slate-600 font-bold text-[11px] block mb-1">
                       City / Location
                     </label>
                     <input
@@ -1137,32 +1091,32 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                       value={importLocation}
                       onChange={e => setImportLocation(e.target.value)}
                       placeholder="e.g. Paris, France"
-                      className="w-full glass-input rounded-xl px-3 py-2 font-semibold text-xs focus:outline-hidden focus:ring-2 focus:ring-sky-400"
+                      className="w-full glass-input rounded-xl px-3 py-2 font-semibold text-xs focus:outline-hidden focus:ring-2 focus:ring-[#fa7a35]"
                     />
                   </div>
 
                   {selectedItemToImport.category === 'stay' && (
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="text-slate-300 font-bold text-[11px] block mb-1">
+                        <label className="text-slate-600 font-bold text-[11px] block mb-1">
                           Check-In Date
                         </label>
                         <input
                           type="date"
                           value={importCheckInDate}
                           onChange={e => setImportCheckInDate(e.target.value)}
-                          className="w-full glass-input rounded-xl px-2.5 py-2 font-bold text-xs focus:outline-hidden focus:ring-2 focus:ring-sky-400"
+                          className="w-full glass-input rounded-xl px-2.5 py-2 font-bold text-xs focus:outline-hidden focus:ring-2 focus:ring-[#fa7a35]"
                         />
                       </div>
                       <div>
-                        <label className="text-slate-300 font-bold text-[11px] block mb-1">
+                        <label className="text-slate-600 font-bold text-[11px] block mb-1">
                           Check-Out Date
                         </label>
                         <input
                           type="date"
                           value={importCheckOutDate}
                           onChange={e => setImportCheckOutDate(e.target.value)}
-                          className="w-full glass-input rounded-xl px-2.5 py-2 font-bold text-xs focus:outline-hidden focus:ring-2 focus:ring-sky-400"
+                          className="w-full glass-input rounded-xl px-2.5 py-2 font-bold text-xs focus:outline-hidden focus:ring-2 focus:ring-[#fa7a35]"
                         />
                       </div>
                     </div>
@@ -1172,20 +1126,20 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
 
               {/* 1. Document Attachment / Existing Voucher */}
               <div className="space-y-2">
-                <label className="text-white font-black text-xs uppercase tracking-wider block">
+                <label className="text-slate-900 font-black text-xs uppercase tracking-wider block">
                   Booking Voucher File
                 </label>
 
                 {draftAttachment ? (
-                  <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-300/35 text-emerald-100 space-y-2.5">
+                  <div className="p-4 rounded-2xl pastel-mint border space-y-2.5">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2.5 min-w-0">
-                        <FileCheck className="w-5 h-5 text-emerald-300 shrink-0" />
+                        <FileCheck className="w-5 h-5 text-emerald-700 shrink-0" />
                         <div className="truncate">
-                          <span className="text-xs font-black block truncate text-white">
+                          <span className="text-xs font-black block truncate text-slate-900">
                             {draftAttachment.fileName}
                           </span>
-                          <span className="text-[10px] text-emerald-200 block">
+                          <span className="text-[10px] text-emerald-800 block">
                             {(draftAttachment.fileSize / 1024).toFixed(1)} KB • Stored encrypted on device
                           </span>
                         </div>
@@ -1195,15 +1149,15 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                         <button
                           type="button"
                           onClick={() => setActiveViewingAttachment(draftAttachment)}
-                          className="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] font-black flex items-center space-x-1 transition"
+                          className="px-2.5 py-1.5 rounded-full bg-white border border-emerald-200 text-slate-900 text-[11px] font-black flex items-center space-x-1 transition"
                         >
-                          <Eye className="w-3.5 h-3.5" />
+                          <Eye className="w-3.5 h-3.5 text-[#fa7a35]" />
                           <span>View</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => setDraftAttachment(null)}
-                          className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-[11px] font-bold transition"
+                          className="px-2.5 py-1.5 rounded-full bg-white/80 text-slate-700 text-[11px] font-bold transition"
                         >
                           Replace
                         </button>
@@ -1211,42 +1165,41 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                     </div>
                   </div>
                 ) : (
-                  <div className="p-4 rounded-2xl glass-subcard border-2 border-dashed border-sky-400/45 text-center hover:bg-white/10 transition">
-                    <Upload className="w-6 h-6 text-sky-300 mx-auto mb-1.5" />
-                    <span className="font-bold text-white block text-xs">
+                  <div className="p-4 rounded-2xl pastel-sky border-2 border-dashed border-sky-300 text-center transition">
+                    <Upload className="w-6 h-6 text-[#fa7a35] mx-auto mb-1.5" />
+                    <span className="font-bold text-slate-900 block text-xs">
                       Attach Booking PDF or Voucher Image
                     </span>
-                    <span className="text-[10px] text-slate-300 block mt-0.5">
+                    <span className="text-[10px] text-slate-600 block mt-0.5">
                       Extracts price, dates, hotel name & cancellation policy automatically
                     </span>
                     <input
                       type="file"
                       accept="application/pdf,image/*"
                       onChange={e => handleFileChange(e.target.files?.[0] || null)}
-                      className="w-full text-slate-300 text-xs mt-2"
+                      className="w-full text-slate-600 text-xs mt-2"
                     />
                   </div>
                 )}
 
                 {isParsingPdf && (
-                  <div className="p-3 rounded-2xl bg-sky-500/15 border border-sky-300/30 text-sky-100 text-xs font-bold flex items-center space-x-2 animate-pulse">
-                    <Loader2 className="w-4 h-4 animate-spin text-sky-300" />
+                  <div className="p-3 rounded-2xl pastel-sky border text-xs font-bold flex items-center space-x-2 animate-pulse">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#fa7a35]" />
                     <span>Extracting details from PDF document...</span>
                   </div>
                 )}
 
-                {/* Inspect Extracted Document Text */}
                 {extractedNotice?.rawText && (
                   <div className="pt-0.5">
                     <button
                       type="button"
                       onClick={() => setShowRawExtractedText(!showRawExtractedText)}
-                      className="text-[11px] font-bold text-sky-300 hover:text-sky-200 underline underline-offset-2 flex items-center space-x-1"
+                      className="text-[11px] font-bold text-[#fa7a35] underline underline-offset-2 flex items-center space-x-1"
                     >
                       <span>{showRawExtractedText ? '▲ Hide Extracted Document Text' : '🔍 Inspect Extracted PDF Text'}</span>
                     </button>
                     {showRawExtractedText && (
-                      <div className="mt-2 p-3 rounded-2xl bg-slate-950/80 text-slate-200 font-mono text-[10px] max-h-40 overflow-y-auto whitespace-pre-wrap leading-relaxed border border-white/15">
+                      <div className="mt-2 p-3 rounded-2xl bg-slate-900 text-slate-100 font-mono text-[10px] max-h-40 overflow-y-auto whitespace-pre-wrap leading-relaxed">
                         {extractedNotice.rawText}
                       </div>
                     )}
@@ -1254,36 +1207,35 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                 )}
               </div>
 
-              {/* 2. Cancellation Policy Toggle (Refundable vs Non-Refundable - Non-Refundable by default) */}
+              {/* 2. Cancellation Policy Toggle */}
               <div className="p-4 rounded-2xl glass-subcard space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-white font-black text-xs uppercase tracking-wider">
+                  <label className="text-slate-900 font-black text-xs uppercase tracking-wider">
                     Cancellation Policy
                   </label>
-                  <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${
+                  <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
                     importIsRefundable 
-                      ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-300/35' 
-                      : 'bg-rose-500/20 text-rose-200 border border-rose-300/35'
+                      ? 'pastel-mint' 
+                      : 'pastel-peach'
                   }`}>
                     {importIsRefundable ? 'Free Cancellation' : 'Non-Refundable (Default)'}
                   </span>
                 </div>
 
-                {/* Segmented Switch: Non-Refundable (Default) on Left */}
-                <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-950/50 border border-white/15">
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-full bg-slate-200/80">
                   <button
                     type="button"
                     onClick={() => {
                       setImportIsRefundable(false);
                       setImportRefundPolicy('Non-refundable booking');
                     }}
-                    className={`py-2.5 px-3 rounded-xl font-black text-xs transition flex items-center justify-center space-x-1.5 ${
+                    className={`py-2 px-3 rounded-full font-black text-xs transition flex items-center justify-center space-x-1.5 ${
                       !importIsRefundable
-                        ? 'bg-rose-500/25 text-rose-200 border border-rose-300/40 shadow-sm'
-                        : 'text-slate-300 hover:text-white'
+                        ? 'bg-white text-rose-700 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <span>🔒 Non-Refundable (Default)</span>
+                    <span>🔒 Non-Refundable</span>
                   </button>
 
                   <button
@@ -1297,74 +1249,52 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                         setImportRefundPolicy('Free cancellation until cutoff date');
                       }
                     }}
-                    className={`py-2.5 px-3 rounded-xl font-black text-xs transition flex items-center justify-center space-x-1.5 ${
+                    className={`py-2 px-3 rounded-full font-black text-xs transition flex items-center justify-center space-x-1.5 ${
                       importIsRefundable
-                        ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-300/40 shadow-sm'
-                        : 'text-slate-300 hover:text-white'
+                        ? 'bg-white text-emerald-700 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <ShieldCheck className="w-4 h-4 text-emerald-300" />
+                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
                     <span>Free Cancellation</span>
                   </button>
                 </div>
 
-                {/* Dynamic Content based on Refundability */}
                 {importIsRefundable ? (
                   <div className="space-y-3 pt-2 animate-in fade-in">
                     <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-slate-200 font-bold text-xs flex items-center space-x-1">
-                          <Calendar className="w-3.5 h-3.5 text-sky-300" />
-                          <span>Free Cancellation Until (Cutoff Date & Time):</span>
-                        </label>
-                      </div>
+                      <label className="text-slate-700 font-bold text-xs flex items-center space-x-1 mb-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-[#fa7a35]" />
+                        <span>Free Cancellation Until (Cutoff Date & Time):</span>
+                      </label>
                       <input
                         type="datetime-local"
                         value={importCancellationDeadline}
                         onChange={e => setImportCancellationDeadline(e.target.value)}
-                        className="w-full glass-input rounded-2xl px-3.5 py-2.5 font-bold text-xs focus:outline-none focus:ring-2 focus:ring-sky-400"
+                        className="w-full glass-input rounded-2xl px-3.5 py-2.5 font-bold text-xs"
                       />
                     </div>
 
-                    {/* Quick Presets */}
                     <div>
-                      <span className="text-[10px] text-slate-300 font-bold uppercase tracking-wider block mb-1.5">
+                      <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1.5">
                         Quick Cutoff Presets (Relative to travel on {selectedItemToImport.date}):
                       </span>
                       <div className="flex flex-wrap gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => applyDeadlinePreset(1)}
-                          className="px-2.5 py-1.5 rounded-xl glass-pill text-slate-200 hover:text-white font-bold text-[11px] active:scale-95 transition"
-                        >
-                          24h Prior
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => applyDeadlinePreset(3)}
-                          className="px-2.5 py-1.5 rounded-xl glass-pill text-slate-200 hover:text-white font-bold text-[11px] active:scale-95 transition"
-                        >
-                          3 Days Prior
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => applyDeadlinePreset(7)}
-                          className="px-2.5 py-1.5 rounded-xl glass-pill text-slate-200 hover:text-white font-bold text-[11px] active:scale-95 transition"
-                        >
-                          7 Days Prior
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => applyDeadlinePreset(14)}
-                          className="px-2.5 py-1.5 rounded-xl glass-pill text-slate-200 hover:text-white font-bold text-[11px] active:scale-95 transition"
-                        >
-                          14 Days Prior
-                        </button>
+                        {[1, 3, 7, 14].map(days => (
+                          <button
+                            key={days}
+                            type="button"
+                            onClick={() => applyDeadlinePreset(days)}
+                            className="px-3 py-1 rounded-full glass-pill font-bold text-[11px] active:scale-95 transition"
+                          >
+                            {days === 1 ? '24h Prior' : `${days} Days Prior`}
+                          </button>
+                        ))}
                       </div>
                     </div>
 
                     <div>
-                      <label className="text-slate-200 font-bold text-xs block mb-1">
+                      <label className="text-slate-700 font-bold text-xs block mb-1">
                         Refund Policy Notes:
                       </label>
                       <input
@@ -1376,21 +1306,21 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                       />
                     </div>
 
-                    <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-300/30 text-emerald-200 text-[11px] font-bold flex items-center space-x-2">
-                      <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
+                    <div className="p-3 rounded-xl pastel-mint border text-[11px] font-bold flex items-center space-x-2">
+                      <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
                       <span>
-                        Protected: ₹{(Number(importBookedCostINR) || selectedItemToImport.plannedCostINR).toLocaleString('en-IN')} will be counted under 100% Refundable in your radar.
+                        Protected: ₹{(Number(importBookedCostINR) || selectedItemToImport.plannedCostINR).toLocaleString('en-IN')} will be counted under 100% Refundable.
                       </span>
                     </div>
                   </div>
                 ) : (
-                  <div className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-300/30 text-rose-100 text-xs font-semibold space-y-1 animate-in fade-in">
-                    <p className="font-bold flex items-center space-x-1.5 text-rose-300">
-                      <AlertTriangle className="w-4 h-4 text-rose-300 shrink-0" />
+                  <div className="p-3.5 rounded-xl pastel-peach border text-xs font-semibold space-y-1 animate-in fade-in">
+                    <p className="font-bold flex items-center space-x-1.5">
+                      <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
                       <span>Marked as 100% Non-Refundable</span>
                     </p>
-                    <p className="text-[11px] text-rose-200">
-                      ₹{(Number(importBookedCostINR) || selectedItemToImport.plannedCostINR).toLocaleString('en-IN')} will be tracked under Non-Refundable Risk in the financial summary.
+                    <p className="text-[11px]">
+                      ₹{(Number(importBookedCostINR) || selectedItemToImport.plannedCostINR).toLocaleString('en-IN')} will be tracked under Non-Refundable Risk.
                     </p>
                   </div>
                 )}
@@ -1398,15 +1328,14 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
 
               {/* 3. Pricing, Currency & Forex Converter */}
               <div className="space-y-3">
-                {/* Interactive Currency & Forex Converter Card */}
-                <div className="p-4 rounded-2xl bg-indigo-500/15 border border-indigo-300/30 space-y-3">
+                <div className="p-4 rounded-2xl pastel-butter border space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-black uppercase text-indigo-200 tracking-wider flex items-center space-x-1.5">
-                      <RefreshCw className="w-3.5 h-3.5 text-indigo-300" />
+                    <span className="text-[11px] font-black uppercase tracking-wider flex items-center space-x-1.5">
+                      <RefreshCw className="w-3.5 h-3.5 text-[#fa7a35]" />
                       <span>Currency & Forex Converter</span>
                     </span>
                     {importCurrency !== 'INR' && (
-                      <span className="text-[10px] text-indigo-200 font-bold bg-white/10 px-2 py-0.5 rounded-md border border-white/20">
+                      <span className="text-[10px] font-bold bg-white px-2 py-0.5 rounded-full border border-amber-200">
                         1 {importCurrency} = ₹{importExchangeRate}
                       </span>
                     )}
@@ -1414,7 +1343,7 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
 
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <label className="text-[10px] font-bold text-slate-300 block mb-1">Currency</label>
+                      <label className="text-[10px] font-bold text-slate-600 block mb-1">Currency</label>
                       <select
                         value={importCurrency}
                         onChange={e => {
@@ -1439,7 +1368,7 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                     </div>
 
                     <div>
-                      <label className="text-[10px] font-bold text-slate-300 block mb-1">
+                      <label className="text-[10px] font-bold text-slate-600 block mb-1">
                         Original ({importCurrency})
                       </label>
                       <input
@@ -1461,7 +1390,7 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                     </div>
 
                     <div>
-                      <label className="text-[10px] font-bold text-slate-300 block mb-1">
+                      <label className="text-[10px] font-bold text-slate-600 block mb-1">
                         Rate (₹/{importCurrency})
                       </label>
                       <input
@@ -1483,141 +1412,89 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                     </div>
                   </div>
 
-                  {/* Preset quick buttons */}
                   {importCurrency === 'EUR' && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                      <span className="text-[10px] text-slate-300 font-bold">Presets:</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setImportExchangeRate(106.25);
-                          if (typeof importOriginalAmount === 'number' && importOriginalAmount > 0) {
-                            setImportBookedCostINR(Math.round(importOriginalAmount * 106.25));
-                          }
-                        }}
-                        className={`px-2 py-0.5 rounded-lg font-bold text-[10px] border transition ${
-                          importExchangeRate === 106.25 
-                            ? 'glass-pill-active' 
-                            : 'bg-white/10 text-indigo-100 border-white/20 hover:bg-white/20'
-                        }`}
-                      >
-                        ₹106.25 (Live Market)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setImportExchangeRate(108.0);
-                          if (typeof importOriginalAmount === 'number' && importOriginalAmount > 0) {
-                            setImportBookedCostINR(Math.round(importOriginalAmount * 108.0));
-                          }
-                        }}
-                        className={`px-2 py-0.5 rounded-lg font-bold text-[10px] border transition ${
-                          importExchangeRate === 108.0 
-                            ? 'glass-pill-active' 
-                            : 'bg-white/10 text-indigo-100 border-white/20 hover:bg-white/20'
-                        }`}
-                      >
-                        ₹108.00 (Card Forex)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setImportExchangeRate(91.5);
-                          if (typeof importOriginalAmount === 'number' && importOriginalAmount > 0) {
-                            setImportBookedCostINR(Math.round(importOriginalAmount * 91.5));
-                          }
-                        }}
-                        className={`px-2 py-0.5 rounded-lg font-bold text-[10px] border transition ${
-                          importExchangeRate === 91.5 
-                            ? 'glass-pill-active' 
-                            : 'bg-white/10 text-slate-300 border-white/20 hover:bg-white/20'
-                        }`}
-                      >
-                        ₹91.50 (Excel Plan)
-                      </button>
+                      <span className="text-[10px] text-slate-600 font-bold">Presets:</span>
+                      {[
+                        { rate: 106.25, label: '₹106.25 (Live Market)' },
+                        { rate: 108.0, label: '₹108.00 (Card Forex)' },
+                        { rate: 91.5, label: '₹91.50 (Excel Plan)' },
+                      ].map(p => (
+                        <button
+                          key={p.rate}
+                          type="button"
+                          onClick={() => {
+                            setImportExchangeRate(p.rate);
+                            if (typeof importOriginalAmount === 'number' && importOriginalAmount > 0) {
+                              setImportBookedCostINR(Math.round(importOriginalAmount * p.rate));
+                            }
+                          }}
+                          className={`px-2.5 py-0.5 rounded-full font-bold text-[10px] border transition ${
+                            importExchangeRate === p.rate
+                              ? 'glass-pill-active'
+                              : 'bg-white text-slate-800 border-amber-200 hover:bg-amber-50'
+                          }`}
+                        >
+                          {p.label}
+                        </button>
+                      ))}
                     </div>
                   )}
 
                   {importCurrency === 'CHF' && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                      <span className="text-[10px] text-slate-300 font-bold">Presets:</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setImportExchangeRate(110.5);
-                          if (typeof importOriginalAmount === 'number' && importOriginalAmount > 0) {
-                            setImportBookedCostINR(Math.round(importOriginalAmount * 110.5));
-                          }
-                        }}
-                        className={`px-2 py-0.5 rounded-lg font-bold text-[10px] border transition ${
-                          importExchangeRate === 110.5 
-                            ? 'glass-pill-active' 
-                            : 'bg-white/10 text-indigo-100 border-white/20 hover:bg-white/20'
-                        }`}
-                      >
-                        ₹110.50 (Live Market)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setImportExchangeRate(112.0);
-                          if (typeof importOriginalAmount === 'number' && importOriginalAmount > 0) {
-                            setImportBookedCostINR(Math.round(importOriginalAmount * 112.0));
-                          }
-                        }}
-                        className={`px-2 py-0.5 rounded-lg font-bold text-[10px] border transition ${
-                          importExchangeRate === 112.0 
-                            ? 'glass-pill-active' 
-                            : 'bg-white/10 text-indigo-100 border-white/20 hover:bg-white/20'
-                        }`}
-                      >
-                        ₹112.00 (Card Forex)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setImportExchangeRate(94.0);
-                          if (typeof importOriginalAmount === 'number' && importOriginalAmount > 0) {
-                            setImportBookedCostINR(Math.round(importOriginalAmount * 94.0));
-                          }
-                        }}
-                        className={`px-2 py-0.5 rounded-lg font-bold text-[10px] border transition ${
-                          importExchangeRate === 94.0 
-                            ? 'glass-pill-active' 
-                            : 'bg-white/10 text-slate-300 border-white/20 hover:bg-white/20'
-                        }`}
-                      >
-                        ₹94.00 (Excel Plan)
-                      </button>
+                      <span className="text-[10px] text-slate-600 font-bold">Presets:</span>
+                      {[
+                        { rate: 110.5, label: '₹110.50 (Live Market)' },
+                        { rate: 112.0, label: '₹112.00 (Card Forex)' },
+                        { rate: 94.0, label: '₹94.00 (Excel Plan)' },
+                      ].map(p => (
+                        <button
+                          key={p.rate}
+                          type="button"
+                          onClick={() => {
+                            setImportExchangeRate(p.rate);
+                            if (typeof importOriginalAmount === 'number' && importOriginalAmount > 0) {
+                              setImportBookedCostINR(Math.round(importOriginalAmount * p.rate));
+                            }
+                          }}
+                          className={`px-2.5 py-0.5 rounded-full font-bold text-[10px] border transition ${
+                            importExchangeRate === p.rate
+                              ? 'glass-pill-active'
+                              : 'bg-white text-slate-800 border-amber-200 hover:bg-amber-50'
+                          }`}
+                        >
+                          {p.label}
+                        </button>
+                      ))}
                     </div>
                   )}
 
-                  {/* Formula banner */}
                   {importOriginalAmount !== '' && importCurrency !== 'INR' && (
-                    <div className="text-[11px] text-indigo-100 font-bold bg-white/10 p-2.5 rounded-xl border border-white/20 flex items-center justify-between">
-                      <span className="text-slate-300">Calculated Value:</span>
-                      <span className="font-mono font-black text-xs text-white">
+                    <div className="text-[11px] font-bold bg-white p-2.5 rounded-xl border border-amber-200 flex items-center justify-between">
+                      <span className="text-slate-600">Calculated Value:</span>
+                      <span className="font-mono font-black text-xs text-slate-900">
                         {importOriginalAmount} {importCurrency} × ₹{importExchangeRate} = ₹{(Number(importBookedCostINR) || 0).toLocaleString('en-IN')}
                       </span>
                     </div>
                   )}
 
                   {importCurrency !== 'INR' && (
-                    <label className="flex items-center space-x-2 pt-1 text-[11px] text-slate-300 font-semibold cursor-pointer">
+                    <label className="flex items-center space-x-2 pt-1 text-[11px] text-slate-700 font-semibold cursor-pointer">
                       <input
                         type="checkbox"
                         checked={saveRateAsDefault}
                         onChange={e => setSaveRateAsDefault(e.target.checked)}
-                        className="rounded text-sky-400 focus:ring-sky-400"
+                        className="rounded text-[#fa7a35] focus:ring-[#fa7a35]"
                       />
-                      <span>Save this {importCurrency} rate (₹{importExchangeRate}) as my default for future bookings</span>
+                      <span>Save this {importCurrency} rate (₹{importExchangeRate}) as default</span>
                     </label>
                   )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-slate-200 block mb-1 font-bold text-xs">
+                    <label className="text-slate-700 block mb-1 font-bold text-xs">
                       Confirmed Cost (INR):
                     </label>
                     <input
@@ -1637,7 +1514,7 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                   </div>
 
                   <div>
-                    <label className="text-slate-200 block mb-1 font-bold text-xs">
+                    <label className="text-slate-700 block mb-1 font-bold text-xs">
                       Booking PNR / Ref:
                     </label>
                     <input
@@ -1650,10 +1527,9 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                   </div>
                 </div>
 
-                {/* Quick 1-Tap Candidate Amounts from Document */}
                 {candidateAmounts.length > 0 && (
-                  <div className="p-3 rounded-2xl bg-sky-500/15 border border-sky-300/30 space-y-1.5 animate-in fade-in">
-                    <span className="text-[10px] text-sky-300 font-extrabold uppercase tracking-wider block">
+                  <div className="p-3 rounded-2xl pastel-sky border space-y-1.5 animate-in fade-in">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider block">
                       Amounts Detected in Document (Tap to Apply):
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -1670,22 +1546,16 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                               setImportExchangeRate(r);
                             }
                           }}
-                          className={`px-3 py-1.5 rounded-xl font-bold text-xs transition active:scale-95 border flex items-center space-x-1.5 ${
+                          className={`px-3 py-1.5 rounded-full font-bold text-xs transition active:scale-95 border flex items-center space-x-1.5 ${
                             (importBookedCostINR === cand.amountINR || (typeof importOriginalAmount === 'number' && importOriginalAmount === cand.originalAmount))
-                              ? 'glass-pill-active shadow-sm'
-                              : 'bg-white/10 text-slate-100 hover:bg-white/20 border-white/20'
+                              ? 'glass-pill-active shadow-xs'
+                              : 'bg-white text-slate-900 border-sky-200'
                           }`}
                         >
                           <span className="font-black">₹{cand.amountINR.toLocaleString('en-IN')}</span>
-                          <span className={`text-[10px] uppercase font-bold px-1.5 py-0.5 rounded-md ${
-                            (importBookedCostINR === cand.amountINR || (typeof importOriginalAmount === 'number' && importOriginalAmount === cand.originalAmount))
-                              ? 'bg-sky-900/60 text-white' 
-                              : 'bg-white/15 text-slate-200'
-                          }`}>
-                            {cand.label}
-                          </span>
+                          <span className="text-[10px] uppercase font-bold opacity-80">{cand.label}</span>
                           {cand.currency !== 'INR' && (
-                            <span className="opacity-90 text-[10px]">({cand.originalAmount} {cand.currency})</span>
+                            <span className="opacity-80 text-[10px]">({cand.originalAmount} {cand.currency})</span>
                           )}
                         </button>
                       ))}
@@ -1696,7 +1566,7 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
 
               {/* 4. Optional Text Paste */}
               <div>
-                <label className="text-slate-200 block mb-1 font-bold text-xs">
+                <label className="text-slate-700 block mb-1 font-bold text-xs">
                   Or Paste Confirmation Email / SMS Text:
                 </label>
                 <textarea
@@ -1722,7 +1592,7 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                 <button
                   type="button"
                   onClick={handleParseAndSaveImport}
-                  className="flex-1 py-3.5 rounded-2xl glass-pill-active font-black text-xs active:scale-95 transition flex items-center justify-center space-x-1.5"
+                  className="flex-1 py-3.5 rounded-full glass-pill-active font-black text-xs active:scale-95 transition flex items-center justify-center space-x-1.5"
                 >
                   <Check className="w-4 h-4" />
                   <span>Save Booking & Terms</span>
@@ -1730,7 +1600,7 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
                 <button
                   type="button"
                   onClick={() => setIsImporterOpen(false)}
-                  className="px-5 py-3.5 rounded-2xl glass-subcard text-slate-200 hover:text-white font-bold text-xs active:scale-95 transition"
+                  className="px-5 py-3.5 rounded-full glass-pill text-slate-700 font-bold text-xs active:scale-95 transition"
                 >
                   Cancel
                 </button>

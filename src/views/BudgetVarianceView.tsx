@@ -22,6 +22,7 @@ import {
 import { useTrip } from '../context/TripContext';
 import { TripBookingItem, BookingCategory, BookingStatus } from '../types';
 import { ManageStaysModal } from '../components/ManageStaysModal';
+import { PastelHeroBanner } from '../components/PastelHeroBanner';
 
 export const BudgetVarianceView: React.FC = () => {
   const { 
@@ -172,284 +173,298 @@ export const BudgetVarianceView: React.FC = () => {
   const pendingCount = bookings.filter(b => b.bookingStatus === 'not_booked').length;
 
   return (
-    <div className="space-y-6 pb-36 px-5 sm:px-6 pt-5 max-w-xl mx-auto">
-      {/* Top Financial Summary Cards with Large High-Impact Typography */}
-      <div className="grid grid-cols-2 gap-4">
-        <div className="p-6 rounded-[2.2rem] glass-card space-y-2">
-          <span className="text-xs font-black text-slate-300 uppercase tracking-wider">Excel Planned</span>
-          <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            ₹{totalPlannedINR.toLocaleString('en-IN')}
-          </div>
-          <span className="text-xs text-slate-300/80 font-bold block">Baseline Budget</span>
+    <div className="pb-32 px-5 sm:px-6 max-w-xl mx-auto">
+      {/* Scroll-to-Vanish Scenic Flat-Vector Banner */}
+      <PastelHeroBanner scene="village" />
+
+      <div className="space-y-6 relative -mt-2">
+        <div>
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Trip Budget & Savings</h1>
+          <p className="text-xs text-slate-500 font-semibold mt-0.5">Paris • Titlis • Lapland</p>
         </div>
 
-        <div className="p-6 rounded-[2.2rem] glass-card space-y-2">
-          <span className="text-xs font-black text-sky-300 uppercase tracking-wider">Booked Total</span>
-          <div className="text-2xl sm:text-3xl font-black text-sky-300 tracking-tight">
-            ₹{totalBookedINR.toLocaleString('en-IN')}
-          </div>
-          <span className="text-xs text-slate-300/80 font-bold block">
-            {confirmedCount} confirmed • {reservedCount} reserved
-          </span>
-        </div>
-      </div>
-
-      {/* Variance Pill Card */}
-      <div className={`p-6 sm:p-7 rounded-[2.2rem] border flex items-center justify-between transition-all ${
-        totalVarianceINR <= 0 
-          ? 'glass-card-elevated border-emerald-300/35 text-emerald-100' 
-          : 'glass-card-elevated border-rose-300/35 text-rose-100'
-      }`}>
-        <div className="flex items-center space-x-4">
-          <div className={`p-3.5 rounded-2xl border ${totalVarianceINR <= 0 ? 'bg-emerald-500/20 border-emerald-300/35 text-emerald-300' : 'bg-rose-500/20 border-rose-300/35 text-rose-300'}`}>
-            {totalVarianceINR <= 0 ? <TrendingDown className="w-6 h-6" /> : <TrendingUp className="w-6 h-6" />}
-          </div>
-          <div>
-            <div className="text-xs font-black uppercase tracking-wider text-slate-300">
-              {totalVarianceINR <= 0 ? 'Total Savings Realized' : 'Net Budget Overrun'}
+        {/* Top Financial Summary Pastel Tiles */}
+        <div className="grid grid-cols-2 gap-3.5">
+          <div className="p-5 rounded-3xl pastel-sky border space-y-1.5">
+            <span className="text-[11px] font-black uppercase tracking-wider text-sky-900/75 block">Excel Planned</span>
+            <div className="text-2xl font-black text-slate-900 tracking-tight">
+              ₹{totalPlannedINR.toLocaleString('en-IN')}
             </div>
-            <div className={`text-2xl font-black mt-0.5 tracking-tight ${totalVarianceINR <= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
-              {totalVarianceINR <= 0 
-                ? `₹${Math.abs(totalVarianceINR).toLocaleString('en-IN')} Saved` 
-                : `+₹${totalVarianceINR.toLocaleString('en-IN')} Over`}
+            <span className="text-[11px] text-sky-900/70 font-bold block">Baseline Budget</span>
+          </div>
+
+          <div className="p-5 rounded-3xl pastel-peach border space-y-1.5">
+            <span className="text-[11px] font-black uppercase tracking-wider text-rose-900/75 block">Booked Total</span>
+            <div className="text-2xl font-black text-slate-900 tracking-tight">
+              ₹{totalBookedINR.toLocaleString('en-IN')}
             </div>
+            <span className="text-[11px] text-rose-900/70 font-bold block">
+              {confirmedCount} confirmed • {reservedCount} reserved
+            </span>
           </div>
         </div>
 
-        <div className="text-right">
-          <span className="text-[10px] uppercase font-black text-slate-300 block">Pending</span>
-          <span className="font-black text-amber-300 text-base mt-0.5 block">{pendingCount} Items</span>
-        </div>
-      </div>
-
-      {/* On-The-Go Pocket Expenses Tracker Card */}
-      <div className="p-6 rounded-[2.2rem] glass-card space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="p-3 rounded-2xl bg-emerald-500/20 border border-emerald-300/30 text-emerald-300">
-              <Wallet className="w-5 h-5" />
+        {/* Variance Banner Card */}
+        <div className={`p-5 rounded-3xl border flex items-center justify-between gap-3 transition-all ${
+          totalVarianceINR <= 0 
+            ? 'pastel-mint' 
+            : 'pastel-peach'
+        }`}>
+          <div className="flex items-center space-x-3.5">
+            <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${totalVarianceINR <= 0 ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}`}>
+              {totalVarianceINR <= 0 ? <TrendingDown className="w-5 h-5" /> : <TrendingUp className="w-5 h-5" />}
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase text-emerald-300 tracking-wider block">
-                Incidental Spending Tracker
+              <div className="text-[11px] font-black uppercase tracking-wider opacity-75">
+                {totalVarianceINR <= 0 ? 'Saved vs Plan' : 'Net Budget Overrun'}
+              </div>
+              <div className="text-xl font-black mt-0.5 tracking-tight text-slate-900">
+                {totalVarianceINR <= 0 
+                  ? `₹${Math.abs(totalVarianceINR).toLocaleString('en-IN')} Saved` 
+                  : `+₹${totalVarianceINR.toLocaleString('en-IN')} Over`}
+              </div>
+              <span className="text-[11px] font-bold opacity-80 block">
+                {pendingCount} pending items left to book
               </span>
-              <h3 className="text-sm font-black text-white">
-                Daily Pocket Expenses
-              </h3>
             </div>
           </div>
-          <div className="text-right">
-            <span className="text-xl font-black text-emerald-300 block">
-              ₹{totalPocketExpensesINR.toLocaleString('en-IN')}
-            </span>
-            <span className="text-[10px] font-bold text-slate-300 block">
-              {pocketExpenses.length} item{pocketExpenses.length === 1 ? '' : 's'} logged
-            </span>
-          </div>
-        </div>
 
-        {pocketExpenses.length > 0 && (
-          <div className="pt-2 border-t border-white/15 space-y-2">
-            <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-slate-300 px-1">
-              <span>Recent On-The-Go Logs</span>
-              <span className="text-emerald-300">{pocketExpenses.length} total</span>
-            </div>
-            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-              {pocketExpenses.slice(0, 6).map(expense => (
-                <div key={expense.id} className="p-2.5 rounded-xl bg-white/10 border border-white/15 flex items-center justify-between text-xs">
-                  <div className="min-w-0 pr-2">
-                    <span className="font-bold text-white block truncate">{expense.description}</span>
-                    <span className="text-[10px] text-slate-300 font-medium">
-                      Day {expense.dayNumber} • {expense.category} • {expense.paymentMode.replace('_', ' ')}
-                    </span>
-                  </div>
-                  <div className="flex items-center space-x-2 shrink-0">
-                    <div className="text-right">
-                      <span className="font-black text-white block text-xs">
-                        {expense.currency === 'EUR' ? '€' : expense.currency === 'CHF' ? 'CHF ' : '₹'}{expense.amount}
-                      </span>
-                      <span className="text-[10px] font-bold text-emerald-300 block">
-                        ≈ ₹{expense.amountINR.toLocaleString('en-IN')}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => deletePocketExpense(expense.id)}
-                      className="p-1 rounded-md text-slate-400 hover:text-rose-300 transition"
-                      title="Delete expense"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Category Filter Chips */}
-      <div className="flex space-x-2.5 overflow-x-auto pb-1 text-xs scrollbar-none">
-        {categories.map(cat => {
-          const Icon = cat.icon;
-          const isSelected = selectedCategory === cat.id;
-          return (
-            <button
-              key={cat.id}
-              onClick={() => {
-                setSelectedCategory(cat.id);
-                setShowAllItems(false);
-              }}
-              className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl whitespace-nowrap transition font-black text-xs active:scale-95 ${
-                isSelected 
-                  ? 'glass-pill-active' 
-                  : 'glass-pill text-slate-200 hover:text-white'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{cat.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Action Header */}
-      <div className="flex items-center justify-between text-xs px-1">
-        <span className="text-slate-300 font-extrabold text-xs">
-          Showing {displayedBookings.length} of {filteredBookings.length} items
-        </span>
-        <div className="flex items-center space-x-2">
           <button
             type="button"
             onClick={() => setIsManageStaysOpen(true)}
-            className="flex items-center space-x-1.5 px-3.5 py-2 rounded-2xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 font-black active:scale-95 transition border border-indigo-300/30"
+            className="px-3.5 py-2 rounded-full glass-pill-active font-black text-xs shrink-0 active:scale-95 transition flex items-center space-x-1"
             title="Combine multi-night stays or split stays"
           >
-            <Layers className="w-3.5 h-3.5 text-indigo-300" />
-            <span>Manage Stays</span>
+            <Layers className="w-3.5 h-3.5" />
+            <span>Stays</span>
           </button>
+        </div>
+
+        {/* On-The-Go Pocket Expenses Tracker Card */}
+        <div className="p-5 sm:p-6 rounded-3xl glass-card space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 rounded-full pastel-mint border flex items-center justify-center">
+                <Wallet className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-[10px] font-black uppercase text-emerald-800 tracking-wider block">
+                  Incidental Spending
+                </span>
+                <h3 className="text-sm font-black text-slate-900">
+                  Daily Pocket Expenses
+                </h3>
+              </div>
+            </div>
+            <div className="text-right">
+              <span className="text-lg font-black text-slate-900 block">
+                ₹{totalPocketExpensesINR.toLocaleString('en-IN')}
+              </span>
+              <span className="text-[10px] font-bold text-slate-500 block">
+                {pocketExpenses.length} item{pocketExpenses.length === 1 ? '' : 's'} logged
+              </span>
+            </div>
+          </div>
+
+          {pocketExpenses.length > 0 && (
+            <div className="pt-2 border-t border-slate-100 space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-slate-500 px-1">
+                <span>Recent On-The-Go Logs</span>
+                <span className="text-emerald-700">{pocketExpenses.length} total</span>
+              </div>
+              <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                {pocketExpenses.slice(0, 6).map(expense => (
+                  <div key={expense.id} className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between text-xs">
+                    <div className="min-w-0 pr-2">
+                      <span className="font-bold text-slate-900 block truncate">{expense.description}</span>
+                      <span className="text-[10px] text-slate-500 font-medium">
+                        Day {expense.dayNumber} • {expense.category} • {expense.paymentMode.replace('_', ' ')}
+                      </span>
+                    </div>
+                    <div className="flex items-center space-x-2 shrink-0">
+                      <div className="text-right">
+                        <span className="font-black text-slate-900 block text-xs">
+                          {expense.currency === 'EUR' ? '€' : expense.currency === 'CHF' ? 'CHF ' : '₹'}{expense.amount}
+                        </span>
+                        <span className="text-[10px] font-bold text-emerald-700 block">
+                          ≈ ₹{expense.amountINR.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => deletePocketExpense(expense.id)}
+                        className="p-1 rounded-md text-slate-400 hover:text-rose-600 transition"
+                        title="Delete expense"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Category Filter Chips */}
+        <div className="flex space-x-2 overflow-x-auto pb-1 text-xs scrollbar-none">
+          {categories.map(cat => {
+            const Icon = cat.icon;
+            const isSelected = selectedCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                onClick={() => {
+                  setSelectedCategory(cat.id);
+                  setShowAllItems(false);
+                }}
+                className={`flex items-center space-x-1.5 px-4 py-2 rounded-full whitespace-nowrap transition font-black text-xs active:scale-95 ${
+                  isSelected 
+                    ? 'glass-pill-active' 
+                    : 'glass-pill text-slate-700 hover:text-slate-900'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Action Header */}
+        <div className="flex items-center justify-between text-xs px-1">
+          <span className="text-slate-500 font-extrabold text-xs">
+            Showing {displayedBookings.length} of {filteredBookings.length} items
+          </span>
           <button
             onClick={() => {
               setFormData({});
               setIsAddModalOpen(true);
             }}
-            className="flex items-center space-x-1.5 px-3.5 py-2 rounded-2xl glass-pill text-sky-300 hover:text-white font-bold active:scale-95 transition"
+            className="flex items-center space-x-1.5 px-3.5 py-2 rounded-full glass-pill-active font-bold active:scale-95 transition"
           >
             <Plus className="w-4 h-4" />
             <span>Add Item</span>
           </button>
         </div>
-      </div>
 
-      {/* Limited, High-Impact Bookings List */}
-      <div className="space-y-4">
-        {displayedBookings.map(item => {
-          const bookedPrice = item.bookedCostINR;
-          const variance = bookedPrice !== null ? (bookedPrice - item.plannedCostINR) : null;
-          const isSavings = variance !== null && variance <= 0;
+        {/* Minimal Photo-Free Expense List */}
+        <div className="space-y-3.5">
+          {displayedBookings.map(item => {
+            const bookedPrice = item.bookedCostINR;
+            const variance = bookedPrice !== null ? (bookedPrice - item.plannedCostINR) : null;
+            const isSavings = variance !== null && variance <= 0;
+            const CatIcon = item.category === 'stay' ? Bed : item.category === 'flight' ? Plane : item.category === 'food' ? Utensils : Ticket;
+            const iconPastel = item.category === 'stay' ? 'pastel-peach' : item.category === 'flight' ? 'pastel-sky' : item.category === 'train' ? 'pastel-mint' : 'pastel-butter';
 
-          return (
-            <div
-              key={item.id}
-              className="p-6 sm:p-7 rounded-[2rem] glass-card hover:brightness-105 transition space-y-4"
-            >
-              <div className="flex items-start justify-between">
-                <div className="space-y-1.5 min-w-0 pr-3">
-                  <div className="flex items-center space-x-2 flex-wrap gap-y-1">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-300">
-                      Day {item.dayNumber} • {item.date}
-                    </span>
-                    <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full capitalize ${
-                      item.bookingStatus === 'confirmed' 
-                        ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-300/35' 
-                        : item.bookingStatus === 'reserved'
-                        ? 'bg-sky-500/20 text-sky-200 border border-sky-300/35'
-                        : item.bookingStatus === 'cancelled'
-                        ? 'bg-white/10 text-slate-300 border border-white/15'
-                        : 'bg-amber-500/20 text-amber-200 border border-amber-300/35'
-                    }`}>
-                      {item.bookingStatus.replace('_', ' ')}
-                    </span>
-                    {item.nightsCount && item.nightsCount > 1 && (
-                      <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-300/35">
-                        🔗 {item.nightsCount} Nights Stay
-                      </span>
-                    )}
+            return (
+              <div
+                key={item.id}
+                className="p-5 rounded-3xl glass-card hover:shadow-md transition space-y-3.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start space-x-3 min-w-0">
+                    <div className={`w-10 h-10 rounded-full border flex items-center justify-center shrink-0 ${iconPastel}`}>
+                      <CatIcon className="w-4 h-4" />
+                    </div>
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+                        <span className="text-[11px] font-bold text-slate-500">
+                          Day {item.dayNumber} • {item.date}
+                        </span>
+                        <span className={`text-[10px] font-black px-2 py-0.5 rounded-full capitalize border ${
+                          item.bookingStatus === 'confirmed' 
+                            ? 'pastel-mint' 
+                            : item.bookingStatus === 'reserved'
+                            ? 'pastel-sky'
+                            : item.bookingStatus === 'cancelled'
+                            ? 'bg-slate-100 text-slate-600 border-slate-200'
+                            : 'pastel-butter'
+                        }`}>
+                          {item.bookingStatus.replace('_', ' ')}
+                        </span>
+                        {item.nightsCount && item.nightsCount > 1 && (
+                          <span className="text-[10px] font-black px-2 py-0.5 rounded-full pastel-sky border">
+                            🔗 {item.nightsCount} Nights
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-base font-black text-slate-900 tracking-tight leading-snug">{item.title}</h3>
+                      <p className="text-xs text-slate-500 font-medium truncate">{item.provider} • {item.location}</p>
+                    </div>
                   </div>
-                  <h3 className="text-lg font-black text-white tracking-tight leading-snug">{item.title}</h3>
-                  <p className="text-xs text-slate-300 font-medium truncate">{item.provider} • {item.location}</p>
+
+                  <button
+                    onClick={() => handleStartEdit(item)}
+                    className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition shrink-0"
+                    title="Edit Booked Price"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
                 </div>
 
-                <button
-                  onClick={() => handleStartEdit(item)}
-                  className="p-2.5 rounded-xl glass-subcard hover:bg-white/15 text-sky-300 active:scale-95 transition shrink-0"
-                  title="Edit Booked Price"
-                >
-                  <Edit3 className="w-4 h-4" />
-                </button>
-              </div>
+                {/* Price & Variance Pills */}
+                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+                  <div className="bg-slate-50 border border-slate-200/70 py-2 px-2 rounded-2xl">
+                    <span className="text-[10px] text-slate-500 block font-bold uppercase">Plan</span>
+                    <span className="text-xs sm:text-sm font-black text-slate-900 block mt-0.5">
+                      ₹{item.plannedCostINR.toLocaleString('en-IN')}
+                    </span>
+                  </div>
 
-              {/* Price & Variance Metrics Box with Large Bold Figures */}
-              <div className="grid grid-cols-3 gap-3 pt-3 border-t border-white/15 text-center">
-                <div className="glass-subcard p-3 rounded-2xl">
-                  <span className="text-[10px] text-slate-300 block font-bold uppercase">Plan</span>
-                  <span className="text-sm font-black text-white block mt-1">
-                    ₹{item.plannedCostINR.toLocaleString('en-IN')}
-                  </span>
-                </div>
+                  <div className="pastel-sky border py-2 px-2 rounded-2xl">
+                    <span className="text-[10px] opacity-75 block font-bold uppercase">Booked</span>
+                    <span className="text-xs sm:text-sm font-black text-slate-900 block mt-0.5">
+                      {bookedPrice !== null 
+                        ? `₹${bookedPrice.toLocaleString('en-IN')}` 
+                        : <span className="text-[#c2410c] font-bold">Pending</span>}
+                    </span>
+                  </div>
 
-                <div className="glass-subcard p-3 rounded-2xl">
-                  <span className="text-[10px] text-slate-300 block font-bold uppercase">Booked</span>
-                  <span className="text-sm font-black text-white block mt-1">
-                    {bookedPrice !== null 
-                      ? `₹${bookedPrice.toLocaleString('en-IN')}` 
-                      : <span className="text-amber-300 font-semibold">Pending</span>}
-                  </span>
-                </div>
-
-                <div className={`p-3 rounded-2xl border ${
-                  variance === null 
-                    ? 'glass-subcard text-slate-300' 
-                    : isSavings 
-                    ? 'bg-emerald-500/20 text-emerald-200 border-emerald-300/35' 
-                    : 'bg-rose-500/20 text-rose-200 border-rose-300/35'
-                }`}>
-                  <span className="text-[10px] block font-bold uppercase">Variance</span>
-                  <span className="text-sm font-black block mt-1">
-                    {variance === null 
-                      ? '—' 
+                  <div className={`py-2 px-2 rounded-2xl border ${
+                    variance === null 
+                      ? 'bg-slate-50 border-slate-200 text-slate-500' 
                       : isSavings 
-                      ? `-₹${Math.abs(variance).toLocaleString('en-IN')}` 
-                      : `+₹${variance.toLocaleString('en-IN')}`}
-                  </span>
+                      ? 'pastel-mint' 
+                      : 'pastel-peach'
+                  }`}>
+                    <span className="text-[10px] block font-bold uppercase">Variance</span>
+                    <span className="text-xs sm:text-sm font-black block mt-0.5">
+                      {variance === null 
+                        ? '—' 
+                        : isSavings 
+                        ? `-₹${Math.abs(variance).toLocaleString('en-IN')}` 
+                        : `+₹${variance.toLocaleString('en-IN')}`}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Progressive Disclosure: Show All Toggle */}
-      {filteredBookings.length > 4 && (
-        <div className="text-center pt-1">
-          <button
-            onClick={() => setShowAllItems(!showAllItems)}
-            className="px-6 py-3 rounded-2xl glass-pill text-slate-100 font-black text-xs transition active:scale-95"
-          >
-            {showAllItems ? 'Show Top 4 Items' : `View All ${filteredBookings.length} Items`}
-          </button>
+            );
+          })}
         </div>
-      )}
+
+        {/* Progressive Disclosure: Show All Toggle */}
+        {filteredBookings.length > 4 && (
+          <div className="text-center pt-1">
+            <button
+              onClick={() => setShowAllItems(!showAllItems)}
+              className="px-6 py-3 rounded-full glass-pill text-slate-800 font-black text-xs transition active:scale-95"
+            >
+              {showAllItems ? 'Show Top 4 Items' : `View All ${filteredBookings.length} Items`}
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* Edit Booking Item Modal */}
       {editingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-5 animate-in fade-in">
-          <div className="glass-card-elevated rounded-[2.5rem] w-full max-w-md max-h-[90vh] overflow-y-auto p-7 text-slate-100 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-5 animate-in fade-in">
+          <div className="glass-card-elevated rounded-[2.2rem] w-full max-w-md max-h-[90vh] overflow-y-auto p-6 sm:p-7 text-slate-900 shadow-2xl">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-base font-black text-white">Update Booking & Price</h3>
+              <h3 className="text-base font-black text-slate-900">Update Booking & Price</h3>
               <button
                 onClick={() => setEditingItem(null)}
-                className="p-2 rounded-full text-slate-300 hover:text-white bg-white/10 border border-white/20"
+                className="p-2 rounded-full text-slate-500 hover:text-slate-900 bg-slate-100"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -457,7 +472,7 @@ export const BudgetVarianceView: React.FC = () => {
 
             <div className="space-y-4 text-xs">
               <div>
-                <label className="text-slate-200 block mb-1.5 font-bold">
+                <label className="text-slate-700 block mb-1.5 font-bold">
                   {editingItem.category === 'stay' ? 'Hotel / Property Name' : 'Item Title'}
                 </label>
                 <input
@@ -469,7 +484,7 @@ export const BudgetVarianceView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-slate-200 block mb-1.5 font-bold">
+                <label className="text-slate-700 block mb-1.5 font-bold">
                   {editingItem.category === 'stay' ? 'Hotel Location / Street Address (Updates Map Pins)' : 'Location'}
                 </label>
                 <input
@@ -483,7 +498,7 @@ export const BudgetVarianceView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-slate-200 block mb-1.5 font-bold">Status</label>
+                  <label className="text-slate-700 block mb-1.5 font-bold">Status</label>
                   <select
                     value={formData.bookingStatus || 'not_booked'}
                     onChange={e => setFormData({ ...formData, bookingStatus: e.target.value as any })}
@@ -497,7 +512,7 @@ export const BudgetVarianceView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-slate-200 block mb-1.5 font-bold">Amount (INR)</label>
+                  <label className="text-slate-700 block mb-1.5 font-bold">Amount (INR)</label>
                   <input
                     type="number"
                     value={formData.bookedCostINR ?? ''}
@@ -510,29 +525,29 @@ export const BudgetVarianceView: React.FC = () => {
 
               {/* Cancellation Policy Toggle */}
               {((formData.bookingStatus || editingItem.bookingStatus) === 'not_booked') ? (
-                <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-300/30 text-amber-100 space-y-1">
-                  <div className="flex items-center space-x-1.5 font-bold text-xs text-amber-300">
-                    <Clock className="w-4 h-4 text-amber-300" />
+                <div className="p-3.5 rounded-2xl pastel-butter border space-y-1">
+                  <div className="flex items-center space-x-1.5 font-bold text-xs">
+                    <Clock className="w-4 h-4 text-[#fa7a35]" />
                     <span>Status: Pending Booking (To Book)</span>
                   </div>
-                  <p className="text-[11px] text-amber-100/90">
+                  <p className="text-[11px] opacity-85">
                     Refundability & cancellation terms do not apply until this item is reserved or confirmed.
                   </p>
                 </div>
               ) : (
                 <div className="p-3.5 rounded-2xl glass-subcard space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-white font-bold text-xs">Cancellation Policy</label>
-                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                    <label className="text-slate-900 font-bold text-xs">Cancellation Policy</label>
+                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
                       (formData.isRefundable ?? editingItem.isRefundable ?? false)
-                        ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-300/35' 
-                        : 'bg-rose-500/20 text-rose-200 border border-rose-300/35'
+                        ? 'pastel-mint' 
+                        : 'pastel-peach'
                     }`}>
                       {(formData.isRefundable ?? editingItem.isRefundable ?? false) ? 'Free Cancellation' : 'Non-Refundable (Default)'}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950/50 border border-white/15">
+                  <div className="grid grid-cols-2 gap-2 p-1 rounded-full bg-slate-200/80">
                     <button
                       type="button"
                       onClick={() => {
@@ -543,10 +558,10 @@ export const BudgetVarianceView: React.FC = () => {
                           cancellationDeadline: undefined
                         });
                       }}
-                      className={`py-2 px-2.5 rounded-lg font-black text-xs transition flex items-center justify-center space-x-1 ${
+                      className={`py-2 px-2.5 rounded-full font-black text-xs transition flex items-center justify-center space-x-1 ${
                         !(formData.isRefundable ?? editingItem.isRefundable ?? false)
-                          ? 'bg-rose-500/25 text-rose-200 border border-rose-300/40 shadow-sm'
-                          : 'text-slate-300 hover:text-white'
+                          ? 'bg-white text-rose-700 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
                       <span>🔒 Non-Refund (Default)</span>
@@ -562,13 +577,13 @@ export const BudgetVarianceView: React.FC = () => {
                           refundPolicy: formData.refundPolicy || 'Free cancellation until specified date'
                         });
                       }}
-                      className={`py-2 px-2.5 rounded-lg font-black text-xs transition flex items-center justify-center space-x-1 ${
+                      className={`py-2 px-2.5 rounded-full font-black text-xs transition flex items-center justify-center space-x-1 ${
                         (formData.isRefundable ?? editingItem.isRefundable ?? false)
-                          ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-300/40 shadow-sm'
-                          : 'text-slate-300 hover:text-white'
+                          ? 'bg-white text-emerald-700 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                       <span>Free Cancel</span>
                     </button>
                   </div>
@@ -576,8 +591,8 @@ export const BudgetVarianceView: React.FC = () => {
                   {(formData.isRefundable ?? editingItem.isRefundable ?? false) ? (
                     <div className="space-y-2 pt-1">
                       <div>
-                        <label className="text-slate-200 block mb-1 font-bold text-[11px] flex items-center space-x-1">
-                          <Calendar className="w-3.5 h-3.5 text-sky-300" />
+                        <label className="text-slate-700 block mb-1 font-bold text-[11px] flex items-center space-x-1">
+                          <Calendar className="w-3.5 h-3.5 text-[#fa7a35]" />
                           <span>Cutoff Date & Time:</span>
                         </label>
                         <input
@@ -588,7 +603,7 @@ export const BudgetVarianceView: React.FC = () => {
                         />
                       </div>
                       <div>
-                        <label className="text-slate-200 block mb-1 font-bold text-[11px]">
+                        <label className="text-slate-700 block mb-1 font-bold text-[11px]">
                           Policy Terms / Notes:
                         </label>
                         <input
@@ -601,8 +616,8 @@ export const BudgetVarianceView: React.FC = () => {
                       </div>
                     </div>
                   ) : (
-                    <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-300/30 text-rose-200 text-[11px] font-semibold flex items-center space-x-1.5">
-                      <AlertTriangle className="w-3.5 h-3.5 text-rose-300 shrink-0" />
+                    <div className="p-2.5 rounded-xl pastel-peach border text-[11px] font-semibold flex items-center space-x-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 text-rose-700 shrink-0" />
                       <span>Non-refundable (Default): 100% cancellation fee on cancellation.</span>
                     </div>
                   )}
@@ -612,13 +627,13 @@ export const BudgetVarianceView: React.FC = () => {
               <div className="flex items-center space-x-3 pt-3">
                 <button
                   onClick={handleSaveEdit}
-                  className="flex-1 py-3.5 rounded-2xl glass-pill-active font-black text-xs active:scale-95 transition"
+                  className="flex-1 py-3.5 rounded-full glass-pill-active font-black text-xs active:scale-95 transition"
                 >
                   Save Changes
                 </button>
                 <button
                   onClick={() => setEditingItem(null)}
-                  className="px-5 py-3.5 rounded-2xl glass-subcard text-slate-200 font-bold text-xs"
+                  className="px-5 py-3.5 rounded-full glass-pill text-slate-700 font-bold text-xs"
                 >
                   Cancel
                 </button>
@@ -630,13 +645,13 @@ export const BudgetVarianceView: React.FC = () => {
 
       {/* Add Custom Item Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-5 animate-in fade-in">
-          <div className="glass-card-elevated rounded-[2.5rem] w-full max-w-md max-h-[90vh] overflow-y-auto p-7 text-slate-100 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-5 animate-in fade-in">
+          <div className="glass-card-elevated rounded-[2.2rem] w-full max-w-md max-h-[90vh] overflow-y-auto p-6 sm:p-7 text-slate-900 shadow-2xl">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-base font-black text-white">Add Trip Expense Item</h3>
+              <h3 className="text-base font-black text-slate-900">Add Trip Expense Item</h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="p-2 rounded-full text-slate-300 hover:text-white bg-white/10 border border-white/20"
+                className="p-2 rounded-full text-slate-500 hover:text-slate-900 bg-slate-100"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -644,7 +659,7 @@ export const BudgetVarianceView: React.FC = () => {
 
             <div className="space-y-4 text-xs">
               <div>
-                <label className="text-slate-200 block mb-1.5 font-bold">Title</label>
+                <label className="text-slate-700 block mb-1.5 font-bold">Title</label>
                 <input
                   type="text"
                   placeholder="e.g. Helsinki Museum Pass"
@@ -656,7 +671,7 @@ export const BudgetVarianceView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-slate-200 block mb-1.5 font-bold">Date</label>
+                  <label className="text-slate-700 block mb-1.5 font-bold">Date</label>
                   <input
                     type="date"
                     value={formData.date || '2027-02-15'}
@@ -665,7 +680,7 @@ export const BudgetVarianceView: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-slate-200 block mb-1.5 font-bold">Planned INR</label>
+                  <label className="text-slate-700 block mb-1.5 font-bold">Planned INR</label>
                   <input
                     type="number"
                     placeholder="e.g. 5000"
@@ -679,13 +694,13 @@ export const BudgetVarianceView: React.FC = () => {
               <div className="flex items-center space-x-3 pt-3">
                 <button
                   onClick={handleCreateNewBooking}
-                  className="flex-1 py-3.5 rounded-2xl glass-pill-active font-black text-xs active:scale-95 transition"
+                  className="flex-1 py-3.5 rounded-full glass-pill-active font-black text-xs active:scale-95 transition"
                 >
                   Add to Budget
                 </button>
                 <button
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-5 py-3.5 rounded-2xl glass-subcard text-slate-200 font-bold text-xs"
+                  className="px-5 py-3.5 rounded-full glass-pill text-slate-700 font-bold text-xs"
                 >
                   Cancel
                 </button>

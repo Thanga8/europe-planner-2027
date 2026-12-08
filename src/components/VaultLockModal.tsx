@@ -130,13 +130,13 @@ export const VaultLockModal: React.FC<VaultLockModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-5 animate-in fade-in">
-      <div className="glass-card-elevated rounded-[2.5rem] w-full max-w-sm overflow-hidden shadow-2xl p-7 text-slate-100 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-5 animate-in fade-in">
+      <div className="glass-card-elevated rounded-[2.2rem] w-full max-w-sm overflow-hidden shadow-2xl p-7 text-slate-900 relative">
         {/* Close Button */}
         {(!vaultSecurity.isVaultLocked || requiredAction === 'settings') && (
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 p-2 rounded-full text-slate-300 hover:text-white bg-white/10 border border-white/20 transition"
+            className="absolute top-5 right-5 p-2 rounded-full text-slate-500 hover:text-slate-900 bg-slate-100 border border-slate-200 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -144,24 +144,30 @@ export const VaultLockModal: React.FC<VaultLockModalProps> = ({
 
         {/* Modal Header */}
         <div className="flex flex-col items-center text-center mt-2 mb-6">
-          <div className="w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-300/35 flex items-center justify-center text-indigo-300 mb-3 shadow-[0_0_24px_rgba(99,102,241,0.28)]">
+          <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3 shadow-xs ${
+            vaultSecurity.isVaultLocked
+              ? 'pastel-peach text-rose-600'
+              : isSettingUp
+              ? 'pastel-butter text-amber-600'
+              : 'pastel-mint text-emerald-700'
+          }`}>
             {vaultSecurity.isVaultLocked ? (
-              <Lock className="w-7 h-7 text-rose-300 animate-pulse" />
+              <Lock className="w-7 h-7 animate-pulse" />
             ) : isSettingUp ? (
-              <KeyRound className="w-7 h-7 text-amber-300" />
+              <KeyRound className="w-7 h-7" />
             ) : (
-              <Unlock className="w-7 h-7 text-emerald-300" />
+              <Unlock className="w-7 h-7" />
             )}
           </div>
 
-          <h3 className="text-lg font-bold text-white">
+          <h3 className="text-lg font-extrabold text-slate-900">
             {vaultSecurity.isVaultLocked
               ? 'Unlock Secure Vault'
               : isSettingUp
               ? step === 'enter' ? 'Create Master Vault PIN' : 'Confirm Master PIN'
               : 'Vault Security Settings'}
           </h3>
-          <p className="text-xs text-slate-300 max-w-xs mt-1 leading-relaxed">
+          <p className="text-xs text-slate-500 max-w-xs mt-1 leading-relaxed font-medium">
             {vaultSecurity.isVaultLocked
               ? 'Enter your PIN to decrypt flight passes and sensitive documents.'
               : isSettingUp
@@ -172,14 +178,14 @@ export const VaultLockModal: React.FC<VaultLockModalProps> = ({
 
         {/* Error or Success Alerts */}
         {errorMessage && (
-          <div className="mb-4 flex items-center space-x-2 p-2.5 rounded-xl bg-rose-500/20 border border-rose-300/35 text-rose-200 text-xs">
+          <div className="mb-4 flex items-center space-x-2 p-2.5 rounded-xl pastel-peach text-rose-800 text-xs font-semibold">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
 
         {successMessage && (
-          <div className="mb-4 flex items-center space-x-2 p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-300/35 text-emerald-200 text-xs">
+          <div className="mb-4 flex items-center space-x-2 p-2.5 rounded-xl pastel-mint text-emerald-900 text-xs font-semibold">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{successMessage}</span>
           </div>
@@ -200,8 +206,8 @@ export const VaultLockModal: React.FC<VaultLockModalProps> = ({
                     key={idx}
                     className={`w-3.5 h-3.5 rounded-full transition-all duration-150 ${
                       isFilled 
-                        ? 'bg-sky-400 scale-125 shadow-[0_0_12px_rgba(56,189,248,0.65)]' 
-                        : 'border-2 border-white/30 bg-white/10'
+                        ? 'bg-[#fa7a35] scale-125 shadow-sm' 
+                        : 'border-2 border-slate-300 bg-slate-100'
                     }`}
                   />
                 );
@@ -214,26 +220,26 @@ export const VaultLockModal: React.FC<VaultLockModalProps> = ({
                 <button
                   key={num}
                   onClick={() => handleKeyPress(num)}
-                  className="py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 active:bg-sky-500/60 active:text-white text-lg font-bold text-white transition active:scale-95"
+                  className="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-200 active:bg-[#fa7a35] active:text-white text-lg font-bold text-slate-900 transition active:scale-95"
                 >
                   {num}
                 </button>
               ))}
               <button
                 onClick={handleClear}
-                className="py-3 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/15 active:scale-95 text-xs font-bold text-slate-300 uppercase tracking-wider transition"
+                className="py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 active:scale-95 text-xs font-bold text-slate-500 uppercase tracking-wider transition"
               >
                 Clear
               </button>
               <button
                 onClick={() => handleKeyPress('0')}
-                className="py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 active:bg-sky-500/60 active:text-white text-lg font-bold text-white transition active:scale-95"
+                className="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-200 active:bg-[#fa7a35] active:text-white text-lg font-bold text-slate-900 transition active:scale-95"
               >
                 0
               </button>
               <button
                 onClick={handleDelete}
-                className="py-3 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/15 active:scale-95 text-sm font-bold text-slate-200 transition"
+                className="py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 active:scale-95 text-sm font-bold text-slate-700 transition"
               >
                 ⌫
               </button>
@@ -243,7 +249,7 @@ export const VaultLockModal: React.FC<VaultLockModalProps> = ({
             {isSettingUp ? (
               <button
                 onClick={handleSaveNewPin}
-                className="w-full py-3 rounded-xl glass-pill-active font-semibold text-sm active:scale-98 transition"
+                className="w-full py-3 rounded-full glass-pill-active font-bold text-sm active:scale-98 transition"
               >
                 {step === 'enter' ? 'Next: Confirm PIN' : 'Save & Encrypt Vault'}
               </button>
@@ -251,16 +257,16 @@ export const VaultLockModal: React.FC<VaultLockModalProps> = ({
               <div className="space-y-2">
                 <button
                   onClick={handleUnlock}
-                  className="w-full py-3 rounded-xl glass-pill-active font-semibold text-sm active:scale-98 transition"
+                  className="w-full py-3 rounded-full glass-pill-active font-bold text-sm active:scale-98 transition"
                 >
                   Unlock Vault
                 </button>
 
                 <button
                   onClick={handleBiometricAuth}
-                  className="w-full py-2.5 rounded-xl glass-subcard hover:bg-white/15 font-medium text-slate-200 text-xs flex items-center justify-center space-x-2 transition"
+                  className="w-full py-2.5 rounded-full glass-pill font-semibold text-xs flex items-center justify-center space-x-2 transition"
                 >
-                  <Fingerprint className="w-4 h-4 text-sky-300" />
+                  <Fingerprint className="w-4 h-4 text-[#fa7a35]" />
                   <span>Use Fingerprint / Face Unlock</span>
                 </button>
               </div>
@@ -272,13 +278,13 @@ export const VaultLockModal: React.FC<VaultLockModalProps> = ({
             <div className="p-4 rounded-2xl glass-subcard space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
-                  <Clock className="w-4 h-4 text-slate-300" />
-                  <span className="text-xs font-medium text-slate-200">Auto-Lock Timer</span>
+                  <Clock className="w-4 h-4 text-slate-500" />
+                  <span className="text-xs font-semibold text-slate-700">Auto-Lock Timer</span>
                 </div>
                 <select
                   value={vaultSecurity.autoLockMinutes}
                   onChange={e => updateSecuritySettings({ autoLockMinutes: Number(e.target.value) })}
-                  className="glass-input rounded-lg text-xs text-sky-300 py-1 px-2 focus:outline-none focus:ring-2 focus:ring-sky-400"
+                  className="glass-input rounded-lg text-xs font-semibold py-1 px-2 focus:outline-none focus:ring-2 focus:ring-[#fa7a35]/30"
                 >
                   <option value={0}>Immediately on minimize</option>
                   <option value={1}>1 Minute</option>
@@ -287,16 +293,16 @@ export const VaultLockModal: React.FC<VaultLockModalProps> = ({
                 </select>
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-white/15">
+              <div className="flex items-center justify-between pt-2 border-t border-slate-200/80">
                 <div className="flex items-center space-x-2">
-                  <Fingerprint className="w-4 h-4 text-slate-300" />
-                  <span className="text-xs font-medium text-slate-200">Biometrics / WebAuthn</span>
+                  <Fingerprint className="w-4 h-4 text-slate-500" />
+                  <span className="text-xs font-semibold text-slate-700">Biometrics / WebAuthn</span>
                 </div>
                 <input
                   type="checkbox"
                   checked={vaultSecurity.biometricsEnabled}
                   onChange={e => updateSecuritySettings({ biometricsEnabled: e.target.checked })}
-                  className="rounded text-sky-400 border-white/30 w-4 h-4"
+                  className="rounded text-[#fa7a35] border-slate-300 w-4 h-4"
                 />
               </div>
             </div>
@@ -309,9 +315,9 @@ export const VaultLockModal: React.FC<VaultLockModalProps> = ({
                   setPinInput('');
                   setConfirmPinInput('');
                 }}
-                className="w-full py-2.5 rounded-xl glass-subcard hover:bg-white/15 font-medium text-slate-100 text-xs flex items-center justify-center space-x-1.5 transition"
+                className="w-full py-2.5 rounded-full glass-pill font-semibold text-xs flex items-center justify-center space-x-1.5 transition"
               >
-                <KeyRound className="w-3.5 h-3.5 text-amber-300" />
+                <KeyRound className="w-3.5 h-3.5 text-amber-600" />
                 <span>Change Master PIN</span>
               </button>
 
@@ -320,7 +326,7 @@ export const VaultLockModal: React.FC<VaultLockModalProps> = ({
                   lockVault();
                   onClose();
                 }}
-                className="w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-300/35 font-medium text-rose-200 text-xs flex items-center justify-center space-x-1.5 transition"
+                className="w-full py-2.5 rounded-full pastel-peach hover:opacity-90 font-bold text-rose-700 text-xs flex items-center justify-center space-x-1.5 transition"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>Lock Vault Now</span>
