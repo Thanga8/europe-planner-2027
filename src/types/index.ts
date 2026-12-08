@@ -207,4 +207,25 @@ export interface ChecklistItem {
   isCustom?: boolean;
 }
 
+export interface SyncedBookingEntry {
+  id: string;
+  bookingStatus: BookingStatus;
+  plannedCostINR: number;
+  bookedCostINR: number | null;
+  bookedCostOriginal: number | null;
+  bookedCurrency: 'INR' | 'EUR' | 'CHF';
+  isRefundable: boolean;
+  cancellationFeeINR: number;
+  updatedAt: number;
+}
+
+export interface CoupleSyncState {
+  enabled: boolean;
+  roomCode: string;
+  passphrase: string;
+  lastSyncedAt: string | null;
+  lastSyncStatus: 'idle' | 'syncing' | 'synced' | 'error';
+  lastSyncError: string | null;
+}
+
 

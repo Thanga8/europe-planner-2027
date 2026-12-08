@@ -1,4 +1,4 @@
-const CACHE_NAME = 'europe27-v36';
+const CACHE_NAME = 'europe27-v37';
 
 const STATIC_ASSETS = [
   '/',
@@ -69,8 +69,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Never intercept Vite dev server modules or HMR endpoints
+  // Never intercept API routes, Vite dev server modules, or HMR endpoints
   if (
+    url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/src/') ||
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/node_modules/') ||

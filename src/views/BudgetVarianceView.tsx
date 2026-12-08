@@ -17,7 +17,9 @@ import {
   Wallet,
   Trash2,
   Clock,
-  Layers
+  Layers,
+  Users,
+  RefreshCw
 } from 'lucide-react';
 import { useTrip } from '../context/TripContext';
 import { TripBookingItem, BookingCategory, BookingStatus } from '../types';
@@ -37,7 +39,9 @@ export const BudgetVarianceView: React.FC = () => {
     totalPocketExpensesINR,
     deletePocketExpense,
     exchangeRates, 
-    vaultSecurity 
+    vaultSecurity,
+    coupleSync,
+    syncNow,
   } = useTrip();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -183,9 +187,37 @@ export const BudgetVarianceView: React.FC = () => {
       <PastelHeroBanner scene="village" />
 
       <div className="space-y-6 relative -mt-2">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Trip Budget & Savings</h1>
-          <p className="text-xs text-slate-500 font-semibold mt-0.5">Paris • Titlis • Lapland</p>
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">Trip Budget & Savings</h1>
+            <p className="text-xs text-slate-500 font-semibold mt-0.5">Paris • Titlis • Lapland</p>
+          </div>
+
+          {coupleSync.enabled && (
+            <button
+              type="button"
+              onClick={() => void syncNow()}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center space-x-1.5 border transition active:scale-95 shrink-0 ${
+                coupleSync.lastSyncStatus === 'error'
+                  ? 'pastel-peach text-rose-800'
+                  : 'pastel-mint text-emerald-900'
+              }`}
+              title="Tap to sync booking amounts & status with partner"
+            >
+              {coupleSync.lastSyncStatus === 'syncing' ? (
+                <RefreshCw className="w-3 h-3 animate-spin" />
+              ) : (
+                <Users className="w-3 h-3" />
+              )}
+              <span>
+                {coupleSync.lastSyncStatus === 'syncing'
+                  ? 'Syncing...'
+                  : coupleSync.lastSyncStatus === 'error'
+                  ? 'Sync Error'
+                  : 'Couple Synced'}
+              </span>
+            </button>
+          )}
         </div>
 
         {/* Top Financial Summary Pastel Tiles */}
