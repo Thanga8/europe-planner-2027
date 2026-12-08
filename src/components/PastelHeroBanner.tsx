@@ -46,8 +46,14 @@ export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({ scene, badge
       ? 'from-[#D9F0FC] via-[#EEF9FF] to-[#E3F5CE]'
       : 'from-[#E3F4FC] via-[#EEF9EE] to-[#FDF2D0]';
 
+  const bgClass = imageSrc
+    ? imageSrc.includes('finland')
+      ? 'bg-[#0F233A]'
+      : 'bg-[#FBF7E6]'
+    : `bg-gradient-to-b ${skyGradient}`;
+
   return (
-    <div className={`relative -mx-5 sm:-mx-6 -mt-4 mb-0 h-72 sm:h-80 overflow-hidden ${imageSrc ? 'bg-[#FBF7E6]' : `bg-gradient-to-b ${skyGradient}`} select-none pointer-events-none`}>
+    <div className={`relative -mx-5 sm:-mx-6 -mt-4 mb-0 h-72 sm:h-80 overflow-hidden ${bgClass} select-none pointer-events-none`}>
       <div
         className="w-full h-full will-change-transform"
         style={{
@@ -60,7 +66,7 @@ export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({ scene, badge
           <img
             src={imageSrc}
             alt=""
-            className="w-full h-full object-cover object-[center_86%]"
+            className="w-full h-full object-cover object-center"
             aria-hidden="true"
           />
         ) : (

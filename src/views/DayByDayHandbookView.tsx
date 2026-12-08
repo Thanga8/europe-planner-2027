@@ -303,19 +303,43 @@ export const DayByDayHandbookView: React.FC<DayByDayHandbookViewProps> = ({ onOp
     }
   };
 
-  const locLower = activeDay.location.toLowerCase();
-  const heroScene: HeroSceneType = locLower.includes('paris')
-    ? 'paris'
-    : locLower.includes('lapland') || locLower.includes('rovaniemi') || locLower.includes('helsinki') || locLower.includes('saarisel') || locLower.includes('ivalo')
+  const dayRegionText = `${activeDay.location} ${activeDay.title}`.toLowerCase();
+  const isFinlandDay =
+    dayRegionText.includes('lapland') ||
+    dayRegionText.includes('rovaniemi') ||
+    dayRegionText.includes('helsinki') ||
+    dayRegionText.includes('apukka') ||
+    dayRegionText.includes('olkkaj') ||
+    dayRegionText.includes('bothnian') ||
+    dayRegionText.includes('kemi') ||
+    dayRegionText.includes('finland') ||
+    dayRegionText.includes('arctic');
+  const isSwitzerlandDay =
+    !isFinlandDay &&
+    (dayRegionText.includes('switzerland') ||
+      dayRegionText.includes('zurich') ||
+      dayRegionText.includes('lucerne') ||
+      dayRegionText.includes('titlis') ||
+      dayRegionText.includes('engelberg'));
+
+  const heroScene: HeroSceneType = isFinlandDay
     ? 'lapland'
-    : 'alps';
+    : isSwitzerlandDay
+    ? 'alps'
+    : 'paris';
+
+  const heroImageSrc = isFinlandDay
+    ? '/finland-hero.jpg'
+    : isSwitzerlandDay
+    ? '/switzerland-hero.webp'
+    : '/paris-hero.jpg';
 
   return (
     <div className="pb-32 px-5 sm:px-6 max-w-xl mx-auto">
-      {/* Scroll-to-Vanish Destination Flat-Vector Hero */}
+      {/* Scroll-to-Vanish Destination Scenic Header */}
       <PastelHeroBanner
         scene={heroScene}
-        imageSrc={activeDay.dayNumber === 1 || activeDay.dayNumber === 2 ? '/paris-hero.jpg' : undefined}
+        imageSrc={heroImageSrc}
         badgeText={`Day ${activeDay.dayNumber} of ${itineraries.length} • ${activeDay.dayName}`}
       />
 

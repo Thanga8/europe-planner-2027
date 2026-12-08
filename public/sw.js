@@ -1,10 +1,12 @@
-const CACHE_NAME = 'europe27-v40';
+const CACHE_NAME = 'europe27-v41';
 
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
   '/paris-hero.jpg',
+  '/switzerland-hero.webp',
+  '/finland-hero.jpg',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/apple-touch-icon.png',
