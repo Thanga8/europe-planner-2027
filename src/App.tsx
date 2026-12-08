@@ -24,20 +24,20 @@ const MainApp: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 flex flex-col font-sans antialiased relative selection:bg-sky-500 selection:text-white">
-      {/* Dynamic Aurora Ambient Background Orbs with rich pastel saturation so glassmorphic frosted cards pop */}
+    <div className="min-h-screen bg-gradient-to-b from-[#050b18] via-[#071126] to-[#0b1833] text-slate-100 flex flex-col font-sans antialiased relative selection:bg-sky-500 selection:text-white">
+      {/* Dynamic Liquid Glass Aurora Ambient Orbs for luminous depth behind translucent cards */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        {/* Top-Right Sky & Cyan glow */}
-        <div className="absolute -top-24 -right-24 w-[480px] h-[480px] rounded-full bg-gradient-to-br from-sky-400/40 via-cyan-400/35 to-blue-300/25 blur-[90px]" />
+        {/* Top-Right Electric Sky & Cyan Aurora glow */}
+        <div className="absolute -top-28 -right-24 w-[480px] h-[480px] rounded-full bg-gradient-to-br from-sky-500/35 via-cyan-400/25 to-blue-600/20 blur-[110px]" />
         
-        {/* Mid-Left Royal Indigo & Purple glow */}
-        <div className="absolute top-[22%] -left-32 w-[520px] h-[520px] rounded-full bg-gradient-to-tr from-indigo-400/35 via-violet-300/30 to-purple-200/20 blur-[95px]" />
+        {/* Mid-Left Royal Indigo & Violet Aurora glow */}
+        <div className="absolute top-[22%] -left-32 w-[520px] h-[520px] rounded-full bg-gradient-to-tr from-indigo-500/35 via-violet-500/25 to-purple-500/15 blur-[115px]" />
         
-        {/* Center Aurora Teal & Mint glow */}
-        <div className="absolute top-[55%] -right-28 w-[500px] h-[500px] rounded-full bg-gradient-to-bl from-teal-300/35 via-emerald-300/28 to-cyan-200/20 blur-[100px]" />
+        {/* Center Lapland Teal & Emerald Aurora glow */}
+        <div className="absolute top-[55%] -right-28 w-[500px] h-[500px] rounded-full bg-gradient-to-bl from-teal-400/25 via-emerald-400/20 to-cyan-500/15 blur-[115px]" />
         
-        {/* Bottom-Left Warm Sunset Amber & Rose glow */}
-        <div className="absolute -bottom-28 left-4 w-[460px] h-[460px] rounded-full bg-gradient-to-tr from-amber-300/40 via-rose-300/30 to-orange-200/25 blur-[90px]" />
+        {/* Bottom-Left Warm Alpine Sunset Amber & Rose glow */}
+        <div className="absolute -bottom-28 left-4 w-[460px] h-[460px] rounded-full bg-gradient-to-tr from-amber-500/20 via-rose-500/20 to-indigo-500/20 blur-[110px]" />
       </div>
 
       {/* On-Screen Mobile UI */}

@@ -111,12 +111,12 @@ export const TravelChecklistView: React.FC = () => {
       {/* Top Header */}
       <div className="flex items-center justify-between">
         <div>
-          <span className="text-[11px] font-black uppercase tracking-wider text-sky-700 block">
+          <span className="text-[11px] font-black uppercase tracking-wider text-sky-300 block">
             Trip Preparation & Habits
           </span>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center space-x-2">
+          <h1 className="text-2xl font-black text-white tracking-tight flex items-center space-x-2">
             <span>Travel Checklists</span>
-            <Sparkles className="w-5 h-5 text-amber-500 inline" />
+            <Sparkles className="w-5 h-5 text-amber-300 inline" />
           </h1>
         </div>
 
@@ -125,7 +125,7 @@ export const TravelChecklistView: React.FC = () => {
             setNewCategory(activeType === 'pre_travel' ? 'documents' : 'morning_departure');
             setIsAddModalOpen(true);
           }}
-          className="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black text-xs shadow-md active:scale-95 transition flex items-center space-x-1.5"
+          className="px-3.5 py-2 rounded-2xl glass-pill-active font-black text-xs active:scale-95 transition flex items-center space-x-1.5"
         >
           <Plus className="w-4 h-4" />
           <span>Add Item</span>
@@ -133,7 +133,7 @@ export const TravelChecklistView: React.FC = () => {
       </div>
 
       {/* Main Tab Segmented Control */}
-      <div className="p-1 rounded-2xl bg-slate-200/80 grid grid-cols-2 gap-1.5 text-xs font-black shadow-inner">
+      <div className="p-1.5 rounded-2xl bg-slate-950/55 border border-white/15 grid grid-cols-2 gap-1.5 text-xs font-black">
         <button
           type="button"
           onClick={() => {
@@ -142,13 +142,13 @@ export const TravelChecklistView: React.FC = () => {
           }}
           className={`py-3 px-3 rounded-xl transition flex items-center justify-center space-x-1.5 ${
             activeType === 'pre_travel'
-              ? 'bg-white text-sky-700 shadow-sm'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'glass-pill-active shadow-sm'
+              : 'text-slate-300 hover:text-white'
           }`}
         >
           <span>✈️ Pre-Travel Packing</span>
           <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-            activeType === 'pre_travel' ? 'bg-sky-100 text-sky-800' : 'bg-slate-300 text-slate-700'
+            activeType === 'pre_travel' ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-300'
           }`}>
             {preTravelProgress.percent}%
           </span>
@@ -162,13 +162,13 @@ export const TravelChecklistView: React.FC = () => {
           }}
           className={`py-3 px-3 rounded-xl transition flex items-center justify-center space-x-1.5 ${
             activeType === 'daily'
-              ? 'bg-white text-indigo-700 shadow-sm'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'glass-pill-active shadow-sm'
+              : 'text-slate-300 hover:text-white'
           }`}
         >
           <span>☀️ Daily On-Trip</span>
           <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-            activeType === 'daily' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-300 text-slate-700'
+            activeType === 'daily' ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-300'
           }`}>
             {dailyProgress.completed}/{dailyProgress.total}
           </span>
@@ -176,27 +176,27 @@ export const TravelChecklistView: React.FC = () => {
       </div>
 
       {/* Progress & Readiness Hero Card */}
-      <div className="p-6 rounded-[2.2rem] glass-card space-y-4 shadow-sm border border-white/60">
+      <div className="p-6 rounded-[2.2rem] glass-card space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-300 block">
               {activeType === 'pre_travel' ? 'Packing & Formalities Readiness' : 'Today\'s Routine Progress'}
             </span>
             <div className="flex items-baseline space-x-2 mt-0.5">
-              <span className="text-2xl font-black text-slate-900">
+              <span className="text-2xl font-black text-white">
                 {currentProgress.completed} of {currentProgress.total}
               </span>
-              <span className="text-xs font-bold text-slate-500">items completed</span>
+              <span className="text-xs font-bold text-slate-300">items completed</span>
             </div>
           </div>
 
           <div className="text-right">
             <span className={`text-2xl font-black ${
               currentProgress.percent === 100 
-                ? 'text-emerald-600' 
+                ? 'text-emerald-300' 
                 : currentProgress.percent >= 50 
-                ? 'text-sky-600' 
-                : 'text-amber-600'
+                ? 'text-sky-300' 
+                : 'text-amber-300'
             }`}>
               {currentProgress.percent}%
             </span>
@@ -204,9 +204,9 @@ export const TravelChecklistView: React.FC = () => {
         </div>
 
         {/* Progress Bar with Gradient */}
-        <div className="w-full bg-slate-200/80 rounded-full h-3.5 p-0.5 overflow-hidden">
+        <div className="w-full bg-slate-950/60 border border-white/15 rounded-full h-3.5 p-0.5 overflow-hidden">
           <div 
-            className="h-full rounded-full bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-500 transition-all duration-500 shadow-xs"
+            className="h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 transition-all duration-500 shadow-[0_0_12px_rgba(56,189,248,0.45)]"
             style={{ width: `${Math.max(currentProgress.percent, 4)}%` }}
           />
         </div>
@@ -214,28 +214,28 @@ export const TravelChecklistView: React.FC = () => {
         {/* Bottom Banner Status / Actions */}
         <div className="flex items-center justify-between pt-1 text-xs">
           {activeType === 'pre_travel' ? (
-            <div className="flex items-center space-x-1.5 text-slate-600 font-semibold text-[11px]">
+            <div className="flex items-center space-x-1.5 text-slate-200 font-semibold text-[11px]">
               {currentProgress.percent === 100 ? (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span className="text-emerald-700 font-bold">100% Packed! You are fully departure ready.</span>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+                  <span className="text-emerald-300 font-bold">100% Packed! You are fully departure ready.</span>
                 </>
               ) : (
                 <>
-                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                  <AlertCircle className="w-4 h-4 text-amber-300 shrink-0" />
                   <span>{currentProgress.total - currentProgress.completed} items pending before takeoff.</span>
                 </>
               )}
             </div>
           ) : (
             <div className="flex items-center justify-between w-full">
-              <span className="text-[11px] text-slate-600 font-semibold">
+              <span className="text-[11px] text-slate-300 font-semibold">
                 Reusable routine for each day of your 11-day trip.
               </span>
               <button
                 type="button"
                 onClick={() => setShowResetConfirm(true)}
-                className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-black text-[11px] flex items-center space-x-1 border border-indigo-200/80 transition active:scale-95"
+                className="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 font-black text-[11px] flex items-center space-x-1 border border-indigo-300/35 transition active:scale-95"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Start New Day</span>
@@ -247,20 +247,20 @@ export const TravelChecklistView: React.FC = () => {
 
       {/* Confirmation Banner for Daily Reset */}
       {showResetConfirm && (
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 space-y-2 animate-in fade-in">
+        <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-300/35 text-amber-100 space-y-2 animate-in fade-in">
           <p className="text-xs font-bold">
             ☀️ Start a fresh morning? This will uncheck only the Daily items so you can run through today's pockets & pack routine.
           </p>
           <div className="flex items-center space-x-2 pt-1">
             <button
               onClick={handleConfirmResetDaily}
-              className="px-3.5 py-1.5 rounded-xl bg-amber-600 text-white font-black text-xs active:scale-95 transition"
+              className="px-3.5 py-1.5 rounded-xl bg-amber-500/80 hover:bg-amber-500 text-white font-black text-xs active:scale-95 transition"
             >
               Yes, Reset for Today
             </button>
             <button
               onClick={() => setShowResetConfirm(false)}
-              className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-xs"
+              className="px-3.5 py-1.5 rounded-xl glass-subcard text-slate-200 font-bold text-xs"
             >
               Cancel
             </button>
@@ -272,18 +272,18 @@ export const TravelChecklistView: React.FC = () => {
       <div className="space-y-2.5">
         {/* Search Input */}
         <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
           <input
             type="text"
             placeholder={`Search ${activeType === 'pre_travel' ? 'packing & documents' : 'daily routine'}...`}
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full glass-subcard rounded-2xl pl-10 pr-4 py-2.5 text-xs text-slate-900 font-semibold placeholder:text-slate-400 border border-slate-200/80"
+            className="w-full glass-input rounded-2xl pl-10 pr-4 py-2.5 text-xs font-semibold"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-3 text-slate-400 hover:text-slate-600"
+              className="absolute right-3 top-3 text-slate-400 hover:text-white"
             >
               <X className="w-4 h-4" />
             </button>
@@ -302,8 +302,8 @@ export const TravelChecklistView: React.FC = () => {
               onClick={() => setFilterState(f.id as any)}
               className={`px-3.5 py-1.5 rounded-xl font-black text-xs transition active:scale-95 ${
                 filterState === f.id
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'glass-subcard text-slate-600 hover:text-slate-900 border border-slate-200/60'
+                  ? 'glass-pill-active shadow-xs'
+                  : 'glass-pill text-slate-200 hover:text-white'
               }`}
             >
               {f.label}
@@ -325,16 +325,16 @@ export const TravelChecklistView: React.FC = () => {
           return (
             <div 
               key={cat.id} 
-              className="rounded-[2.2rem] glass-card overflow-hidden border border-white/70 shadow-sm"
+              className="rounded-[2.2rem] glass-card overflow-hidden"
             >
               {/* Category Header */}
-              <div className="p-4 sm:p-5 border-b border-white/60 bg-white/40 flex items-center justify-between">
+              <div className="p-4 sm:p-5 border-b border-white/15 bg-white/5 flex items-center justify-between">
                 <div className="flex items-center space-x-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 shadow-xs">
+                  <div className="w-8 h-8 rounded-xl bg-sky-400/20 border border-sky-300/30 text-sky-300 flex items-center justify-center shrink-0">
                     <IconComponent className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-black text-slate-900 tracking-tight">
+                    <h3 className="text-sm font-black text-white tracking-tight">
                       {cat.name}
                     </h3>
                   </div>
@@ -342,31 +342,31 @@ export const TravelChecklistView: React.FC = () => {
 
                 <span className={`text-[10px] font-black px-2.5 py-1 rounded-full ${
                   completedInCat === totalInCat 
-                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' 
-                    : 'bg-slate-100 text-slate-600 border border-slate-200'
+                    ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-300/35' 
+                    : 'bg-white/10 text-slate-200 border border-white/20'
                 }`}>
                   {completedInCat}/{totalInCat}
                 </span>
               </div>
 
               {/* Items in Category */}
-              <div className="divide-y divide-white/60">
+              <div className="divide-y divide-white/10">
                 {catItems.map(item => (
                   <div
                     key={item.id}
                     onClick={() => toggleChecklistItem(item.id)}
-                    className={`p-4 sm:p-5 flex items-start space-x-3.5 transition cursor-pointer select-none active:bg-sky-50/50 ${
-                      item.isCompleted ? 'bg-slate-50/50' : 'hover:bg-white/60'
+                    className={`p-4 sm:p-5 flex items-start space-x-3.5 transition cursor-pointer select-none active:bg-sky-500/15 ${
+                      item.isCompleted ? 'bg-white/[0.03]' : 'hover:bg-white/[0.06]'
                     }`}
                   >
                     {/* Checkbox Icon */}
                     <div className="pt-0.5 shrink-0">
                       {item.isCompleted ? (
-                        <div className="w-5 h-5 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                        <div className="w-5 h-5 rounded-lg bg-emerald-500 text-white flex items-center justify-center shadow-[0_0_12px_rgba(16,185,129,0.4)]">
                           <CheckSquare className="w-4 h-4" />
                         </div>
                       ) : (
-                        <div className="w-5 h-5 rounded-lg border-2 border-slate-300 hover:border-sky-500 bg-white flex items-center justify-center transition">
+                        <div className="w-5 h-5 rounded-lg border-2 border-white/35 hover:border-sky-400 bg-slate-950/50 flex items-center justify-center transition">
                           <Square className="w-3.5 h-3.5 text-transparent" />
                         </div>
                       )}
@@ -377,13 +377,13 @@ export const TravelChecklistView: React.FC = () => {
                       <p className={`text-xs sm:text-sm font-bold leading-snug transition ${
                         item.isCompleted 
                           ? 'line-through text-slate-400' 
-                          : 'text-slate-900'
+                          : 'text-white'
                       }`}>
                         {item.title}
                       </p>
                       {item.subtitle && (
                         <p className={`text-[11px] mt-0.5 leading-relaxed font-medium ${
-                          item.isCompleted ? 'text-slate-400' : 'text-slate-500'
+                          item.isCompleted ? 'text-slate-500' : 'text-slate-300'
                         }`}>
                           {item.subtitle}
                         </p>
@@ -398,7 +398,7 @@ export const TravelChecklistView: React.FC = () => {
                           e.stopPropagation();
                           deleteChecklistItem(item.id);
                         }}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 transition shrink-0"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 transition shrink-0"
                         title="Delete custom item"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -414,15 +414,15 @@ export const TravelChecklistView: React.FC = () => {
         {/* Empty State */}
         {filteredItems.length === 0 && (
           <div className="p-8 rounded-[2rem] glass-card text-center space-y-2">
-            <CheckCircle2 className="w-8 h-8 text-slate-300 mx-auto" />
-            <h4 className="text-sm font-black text-slate-700">No items match your filter</h4>
-            <p className="text-xs text-slate-500">
+            <CheckCircle2 className="w-8 h-8 text-slate-400 mx-auto" />
+            <h4 className="text-sm font-black text-slate-100">No items match your filter</h4>
+            <p className="text-xs text-slate-300">
               {searchQuery ? `No items found matching "${searchQuery}".` : 'All items in this filter are completed or empty.'}
             </p>
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="mt-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold"
+                className="mt-2 px-4 py-2 rounded-xl glass-pill-active text-xs font-bold"
               >
                 Clear Search
               </button>
@@ -433,16 +433,16 @@ export const TravelChecklistView: React.FC = () => {
 
       {/* Add Custom Item Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-md p-5 animate-in fade-in">
-          <div className="glass-card-elevated rounded-[2.5rem] w-full max-w-md p-6 text-slate-800 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-5 animate-in fade-in">
+          <div className="glass-card-elevated rounded-[2.5rem] w-full max-w-md p-6 text-slate-100 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <span className="text-[10px] font-black uppercase text-sky-600 block">Custom Reminder</span>
-                <h3 className="text-base font-black text-slate-900">Add to Checklist</h3>
+                <span className="text-[10px] font-black uppercase text-sky-300 block">Custom Reminder</span>
+                <h3 className="text-base font-black text-white">Add to Checklist</h3>
               </div>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="p-2 rounded-full text-slate-400 hover:text-slate-700 bg-white/70"
+                className="p-2 rounded-full text-slate-300 hover:text-white bg-white/10 border border-white/20"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -450,34 +450,34 @@ export const TravelChecklistView: React.FC = () => {
 
             <form onSubmit={handleCreateCustomItem} className="space-y-4 text-xs">
               <div>
-                <label className="text-slate-700 block mb-1.5 font-bold">Item Name / Action</label>
+                <label className="text-slate-200 block mb-1.5 font-bold">Item Name / Action</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Extra ski socks or Swiss chocolate gifts"
                   value={newTitle}
                   onChange={e => setNewTitle(e.target.value)}
-                  className="w-full glass-subcard rounded-2xl px-4 py-3 text-slate-900 font-semibold"
+                  className="w-full glass-input rounded-2xl px-4 py-3 font-semibold"
                 />
               </div>
 
               <div>
-                <label className="text-slate-700 block mb-1.5 font-bold">Notes / Subtitle (Optional)</label>
+                <label className="text-slate-200 block mb-1.5 font-bold">Notes / Subtitle (Optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. Buy before boarding train at Lucerne station"
                   value={newSubtitle}
                   onChange={e => setNewSubtitle(e.target.value)}
-                  className="w-full glass-subcard rounded-2xl px-4 py-3 text-slate-900 font-medium"
+                  className="w-full glass-input rounded-2xl px-4 py-3 font-medium"
                 />
               </div>
 
               <div>
-                <label className="text-slate-700 block mb-1.5 font-bold">Category</label>
+                <label className="text-slate-200 block mb-1.5 font-bold">Category</label>
                 <select
                   value={newCategory}
                   onChange={e => setNewCategory(e.target.value)}
-                  className="w-full glass-subcard rounded-2xl px-3 py-3 text-slate-900 font-semibold"
+                  className="w-full glass-input rounded-2xl px-3 py-3 font-semibold"
                 >
                   {activeCategories.map(c => (
                     <option key={c.id} value={c.id}>
@@ -490,14 +490,14 @@ export const TravelChecklistView: React.FC = () => {
               <div className="flex items-center space-x-3 pt-3">
                 <button
                   type="submit"
-                  className="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black text-xs shadow-md active:scale-95 transition"
+                  className="flex-1 py-3.5 rounded-2xl glass-pill-active font-black text-xs active:scale-95 transition"
                 >
                   Save to Checklist
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-5 py-3.5 rounded-2xl glass-subcard text-slate-700 font-bold text-xs"
+                  className="px-5 py-3.5 rounded-2xl glass-subcard text-slate-200 font-bold text-xs"
                 >
                   Cancel
                 </button>
