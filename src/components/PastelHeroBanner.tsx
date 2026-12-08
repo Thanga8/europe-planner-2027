@@ -31,9 +31,9 @@ export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({ scene, badge
     };
   }, []);
 
-  const fadeProgress = Math.min(Math.max(scrollY / 130, 0), 1);
+  const fadeProgress = Math.min(Math.max(scrollY / 210, 0), 1);
   const opacity = 1 - fadeProgress;
-  const translateY = fadeProgress * 28;
+  const translateY = fadeProgress * 36;
   const scale = 1 - fadeProgress * 0.03;
 
   const skyGradient =
@@ -46,7 +46,7 @@ export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({ scene, badge
       : 'from-[#E3F4FC] via-[#EEF9EE] to-[#FDF2D0]';
 
   return (
-    <div className={`relative -mx-5 sm:-mx-6 -mt-4 mb-0 h-48 sm:h-52 overflow-hidden bg-gradient-to-b ${skyGradient} select-none pointer-events-none`}>
+    <div className={`relative -mx-5 sm:-mx-6 -mt-4 mb-0 h-72 sm:h-80 overflow-hidden bg-gradient-to-b ${skyGradient} select-none pointer-events-none`}>
       <div
         className="w-full h-full will-change-transform"
         style={{
@@ -60,7 +60,7 @@ export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({ scene, badge
 
       {badgeText && opacity > 0.15 && (
         <div
-          className="absolute bottom-11 left-5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-slate-200/70 text-[11px] font-extrabold text-slate-800 shadow-xs"
+          className="absolute bottom-12 left-5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-slate-200/70 text-[11px] font-extrabold text-slate-800 shadow-xs"
           style={{ opacity }}
         >
           {badgeText}
@@ -68,7 +68,7 @@ export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({ scene, badge
       )}
 
       {/* Smooth rounded white overlap edge so the white sheet rises naturally over the artwork */}
-      <div className="absolute bottom-0 left-0 right-0 h-8 bg-white rounded-t-[2rem] shadow-[0_-6px_20px_rgba(15,23,42,0.05)]" />
+      <div className="absolute bottom-0 left-0 right-0 h-9 bg-white rounded-t-[2rem] shadow-[0_-6px_20px_rgba(15,23,42,0.05)]" />
     </div>
   );
 };
@@ -76,11 +76,12 @@ export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({ scene, badge
 const SceneIllustration: React.FC<{ scene: HeroSceneType }> = ({ scene }) => {
   return (
     <svg
-      viewBox="0 0 420 210"
+      viewBox="0 0 420 245"
       preserveAspectRatio="xMidYMid slice"
       className="w-full h-full"
       aria-hidden="true"
     >
+      <g transform="translate(0, 26)">
       {/* Golden Sun */}
       <circle
         cx={scene === 'paris' ? 148 : scene === 'alps' ? 156 : 272}
@@ -141,13 +142,13 @@ const SceneIllustration: React.FC<{ scene: HeroSceneType }> = ({ scene }) => {
       {/* Sunny Meadows / Snow Hills */}
       {scene === 'winter' || scene === 'lapland' || scene === 'nordic' ? (
         <g>
-          <path d="M-10,152 Q110,118 230,148 T440,140 L440,210 L-10,210 Z" fill="#EDF8FF" />
-          <path d="M-10,168 Q135,138 270,166 T440,158 L440,210 L-10,210 Z" fill="#DCEEF8" />
+          <path d="M-10,152 Q110,118 230,148 T440,140 L440,250 L-10,250 Z" fill="#EDF8FF" />
+          <path d="M-10,168 Q135,138 270,166 T440,158 L440,250 L-10,250 Z" fill="#DCEEF8" />
         </g>
       ) : (
         <g>
-          <path d="M-10,148 Q115,115 235,146 T440,136 L440,210 L-10,210 Z" fill="#A9DE8A" />
-          <path d="M-10,166 Q145,138 290,166 T440,158 L440,210 L-10,210 Z" fill="#82C964" />
+          <path d="M-10,148 Q115,115 235,146 T440,136 L440,250 L-10,250 Z" fill="#A9DE8A" />
+          <path d="M-10,166 Q145,138 290,166 T440,158 L440,250 L-10,250 Z" fill="#82C964" />
         </g>
       )}
 
@@ -212,6 +213,7 @@ const SceneIllustration: React.FC<{ scene: HeroSceneType }> = ({ scene }) => {
             {t.snow && <polygon points="0,-16 -7,-5 0,-7 7,-5" fill="#FFFFFF" />}
           </g>
         ))}
+      </g>
       </g>
     </svg>
   );

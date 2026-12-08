@@ -74,16 +74,19 @@ export const BudgetVarianceView: React.FC = () => {
   const handleSaveEdit = () => {
     if (!editingItem) return;
 
-    let bookedINR = formData.bookedCostINR ?? null;
-    if (formData.bookedCostOriginal && formData.bookedCurrency) {
-      if (formData.bookedCurrency === 'EUR') {
-        bookedINR = Math.round(formData.bookedCostOriginal * exchangeRates.EUR);
-      } else if (formData.bookedCurrency === 'CHF') {
-        bookedINR = Math.round(formData.bookedCostOriginal * exchangeRates.CHF);
-      } else {
-        bookedINR = formData.bookedCostOriginal;
-      }
-    }
+    const bookedINR = formData.bookedCostINR !== undefined ? formData.bookedCostINR : null;
+    const finalCurrency = (formData.bookedCurrency as 'INR' | 'EUR' | 'CHF') || 'INR';
+    const rate =
+      finalCurrency === 'EUR'
+        ? exchangeRates.EUR || 106.25
+        : finalCurrency === 'CHF'
+        ? exchangeRates.CHF || 110.5
+        : 1;
+    const bookedOrig =
+      bookedINR === null
+        ? null
+        : formData.bookedCostOriginal ??
+          (finalCurrency === 'INR' ? bookedINR : Number((bookedINR / rate).toFixed(2)));
 
     const finalStatus = (formData.bookingStatus as BookingStatus) || editingItem.bookingStatus;
     const isStatusNotBooked = finalStatus === 'not_booked';
@@ -110,6 +113,8 @@ export const BudgetVarianceView: React.FC = () => {
       ...formData,
       bookingStatus: finalStatus,
       bookedCostINR: bookedINR,
+      bookedCostOriginal: bookedOrig,
+      bookedCurrency: finalCurrency,
       isRefundable: isRef,
       cancellationDeadline: deadline,
       refundPolicy: policy,
@@ -517,8 +522,95 @@ export const BudgetVarianceView: React.FC = () => {
                     type="number"
                     value={formData.bookedCostINR ?? ''}
                     placeholder="e.g. 75000"
-                    onChange={e => setFormData({ ...formData, bookedCostINR: Number(e.target.value) })}
+                    onChange={e => {
+                      const val = e.target.value === '' ? null : Number(e.target.value);
+                      const curr = (formData.bookedCurrency as 'INR' | 'EUR' | 'CHF') || 'INR';
+                      const rate =
+                        curr === 'EUR'
+                          ? exchangeRates.EUR || 106.25
+                          : curr === 'CHF'
+                          ? exchangeRates.CHF || 110.5
+                          : 1;
+                      setFormData({
+                        ...formData,
+                        bookedCostINR: val,
+                        bookedCostOriginal:
+                          val === null
+                            ? null
+                            : curr === 'INR'
+                            ? val
+                            : Number((val / rate).toFixed(2)),
+                      });
+                    }}
                     className="w-full glass-input rounded-2xl px-4 py-3 font-black"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 p-3 rounded-2xl glass-subcard">
+                <div>
+                  <label className="text-slate-600 block mb-1 font-bold text-[11px]">Currency</label>
+                  <select
+                    value={formData.bookedCurrency || 'INR'}
+                    onChange={e => {
+                      const curr = e.target.value as 'INR' | 'EUR' | 'CHF';
+                      const rate =
+                        curr === 'EUR'
+                          ? exchangeRates.EUR || 106.25
+                          : curr === 'CHF'
+                          ? exchangeRates.CHF || 110.5
+                          : 1;
+                      const currentINR = formData.bookedCostINR ?? null;
+                      const nextOrig =
+                        currentINR === null
+                          ? null
+                          : curr === 'INR'
+                          ? currentINR
+                          : Number((currentINR / rate).toFixed(2));
+                      setFormData({
+                        ...formData,
+                        bookedCurrency: curr,
+                        bookedCostOriginal: nextOrig,
+                      });
+                    }}
+                    className="w-full glass-input rounded-xl px-3 py-2 font-semibold text-xs"
+                  >
+                    <option value="INR">INR (₹)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="CHF">CHF (Fr.)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-slate-600 block mb-1 font-bold text-[11px]">
+                    Original ({formData.bookedCurrency || 'INR'})
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={formData.bookedCostOriginal ?? ''}
+                    placeholder="Optional"
+                    onChange={e => {
+                      const orig = e.target.value === '' ? null : Number(e.target.value);
+                      const curr = (formData.bookedCurrency as 'INR' | 'EUR' | 'CHF') || 'INR';
+                      const rate =
+                        curr === 'EUR'
+                          ? exchangeRates.EUR || 106.25
+                          : curr === 'CHF'
+                          ? exchangeRates.CHF || 110.5
+                          : 1;
+                      setFormData({
+                        ...formData,
+                        bookedCostOriginal: orig,
+                        bookedCostINR:
+                          orig === null
+                            ? null
+                            : curr === 'INR'
+                            ? orig
+                            : Math.round(orig * rate),
+                      });
+                    }}
+                    className="w-full glass-input rounded-xl px-3 py-2 font-bold text-xs"
                   />
                 </div>
               </div>

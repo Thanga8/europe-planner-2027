@@ -36,7 +36,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({ onOpenVaultSettings 
 
   useEffect(() => {
     const onScroll = () => {
-      setIsScrolled((window.scrollY || 0) > 95);
+      setIsScrolled((window.scrollY || 0) > 175);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
