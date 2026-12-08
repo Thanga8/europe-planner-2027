@@ -263,11 +263,11 @@ export const SecureVaultView: React.FC<SecureVaultViewProps> = ({ onOpenPinModal
                     Couple Live Sync
                   </h3>
                   <span className="text-[10px] font-black px-2 py-0.5 rounded-full pastel-sky text-sky-900">
-                    Amounts & Status Only
+                    Names, Dates & Amounts
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500 font-semibold mt-0.5">
-                  AES-256 E2E encrypted • Hotels, PNRs & PDFs never uploaded
+                  AES-256 E2E encrypted • PDFs, QR passes & PNRs never uploaded
                 </p>
               </div>
             </div>
@@ -318,7 +318,7 @@ export const SecureVaultView: React.FC<SecureVaultViewProps> = ({ onOpenPinModal
               </div>
 
               <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
-                On your wife's phone, open <strong>Vault → Couple Live Sync</strong> and enter the same Room Code + Secret Passphrase. Every booked amount or status edit auto-syncs within seconds.
+                On your wife's phone, open <strong>Vault → Couple Live Sync</strong> and enter the same Room Code + Secret Passphrase. Every activity name, date, amount, or status edit auto-syncs within seconds (PDFs & QR codes stay private on each device).
               </p>
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">

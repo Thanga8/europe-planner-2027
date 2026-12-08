@@ -2,8 +2,8 @@ import { TripBookingItem, SyncedBookingEntry } from '../types';
 import { EncryptedPayload, encryptWithPin, decryptWithPin } from './crypto';
 
 export interface SyncPlaintextEnvelope {
-  v: 1;
-  scope: 'amounts_and_status';
+  v: 1 | 2;
+  scope: 'amounts_and_status' | 'details_and_amounts';
   updatedAt: string;
   entries: Record<string, SyncedBookingEntry>;
   exchangeRates?: { EUR: number; CHF: number };
@@ -50,32 +50,69 @@ function buildEncryptionKeyMaterial(roomCode: string, passphrase: string): strin
 }
 
 /**
- * Strips all sensitive fields (titles, hotels, PNRs, locations, notes, attachments)
- * and extracts ONLY amounts & status per booking ID.
+ * Strips all private credentials/media (PNRs, PDFs, QR codes, emergency contacts, notes, URLs)
+ * and extracts ONLY activity/booking names, locations, dates, amounts & status.
  */
 export function extractAmountsOnlySnapshot(
   bookings: TripBookingItem[],
   timestamps: Record<string, number>
 ): Record<string, SyncedBookingEntry> {
   const entries: Record<string, SyncedBookingEntry> = {};
+  const activeIds = new Set<string>();
+
   for (const item of bookings) {
+    activeIds.add(item.id);
     entries[item.id] = {
       id: item.id,
+      date: item.date,
+      dayNumber: item.dayNumber,
+      category: item.category,
+      title: item.title,
+      location: item.location,
+      checkOutDate: item.checkOutDate,
+      nightsCount: item.nightsCount,
+      mergedDayNumbers: item.mergedDayNumbers,
+      mergedItemIds: item.mergedItemIds,
       bookingStatus: item.bookingStatus,
       plannedCostINR: item.plannedCostINR,
       bookedCostINR: item.bookedCostINR,
       bookedCostOriginal: item.bookedCostOriginal,
       bookedCurrency: item.bookedCurrency || 'INR',
       isRefundable: item.isRefundable,
+      cancellationDeadline: item.cancellationDeadline,
       cancellationFeeINR: item.cancellationFeeINR || 0,
       updatedAt: timestamps[item.id] || 0,
     };
   }
+
+  // Include deletion/merge tombstones for tracked booking IDs no longer in local list
+  for (const [id, ts] of Object.entries(timestamps)) {
+    if (id.startsWith('__') || activeIds.has(id) || !ts) continue;
+    entries[id] = {
+      id,
+      deleted: true,
+      bookingStatus: 'cancelled',
+      plannedCostINR: 0,
+      bookedCostINR: null,
+      bookedCostOriginal: null,
+      bookedCurrency: 'INR',
+      isRefundable: false,
+      cancellationFeeINR: 0,
+      updatedAt: ts,
+    };
+  }
+
   return entries;
 }
 
-function hasAmountOrStatusDiff(local: TripBookingItem, remote: SyncedBookingEntry): boolean {
-  return (
+function arraysEqual(a?: number[], b?: number[]): boolean {
+  if (!a && !b) return true;
+  if (!a || !b || a.length !== b.length) return false;
+  return a.every((v, idx) => v === b[idx]);
+}
+
+function hasSyncedFieldsDiff(local: TripBookingItem, remote: SyncedBookingEntry): boolean {
+  if (
     local.bookingStatus !== remote.bookingStatus ||
     local.plannedCostINR !== remote.plannedCostINR ||
     local.bookedCostINR !== remote.bookedCostINR ||
@@ -83,11 +120,67 @@ function hasAmountOrStatusDiff(local: TripBookingItem, remote: SyncedBookingEntr
     local.bookedCurrency !== remote.bookedCurrency ||
     local.isRefundable !== remote.isRefundable ||
     (local.cancellationFeeINR || 0) !== (remote.cancellationFeeINR || 0)
-  );
+  ) {
+    return true;
+  }
+
+  if (remote.title !== undefined && local.title !== remote.title) return true;
+  if (remote.location !== undefined && local.location !== remote.location) return true;
+  if (remote.date !== undefined && local.date !== remote.date) return true;
+  if (remote.dayNumber !== undefined && local.dayNumber !== remote.dayNumber) return true;
+  if (remote.category !== undefined && local.category !== remote.category) return true;
+  if (remote.checkOutDate !== undefined && local.checkOutDate !== remote.checkOutDate) return true;
+  if (remote.nightsCount !== undefined && local.nightsCount !== remote.nightsCount) return true;
+  if (remote.mergedDayNumbers !== undefined && !arraysEqual(local.mergedDayNumbers, remote.mergedDayNumbers)) return true;
+  if (
+    remote.cancellationDeadline !== undefined &&
+    local.cancellationDeadline !== remote.cancellationDeadline
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+function buildBookingFromRemote(remote: SyncedBookingEntry): TripBookingItem {
+  const isRefund = Boolean(remote.isRefundable);
+  return {
+    id: remote.id,
+    date: remote.date || '2027-02-06',
+    dayNumber: remote.dayNumber || 1,
+    category: remote.category || 'activity',
+    title: remote.title || 'Shared Booking',
+    location: remote.location || 'Europe',
+    details: '',
+    plannedCostINR: remote.plannedCostINR || 0,
+    bookedCostINR: remote.bookedCostINR ?? null,
+    bookedCostOriginal: remote.bookedCostOriginal ?? null,
+    bookedCurrency: remote.bookedCurrency || 'INR',
+    bookingStatus: remote.bookingStatus,
+    provider: '',
+    confirmationNumber: '',
+    cancellationDeadline: remote.cancellationDeadline ?? null,
+    isRefundable: isRefund,
+    refundPolicy:
+      remote.bookingStatus === 'not_booked'
+        ? 'Not booked yet'
+        : isRefund
+        ? 'Free cancellation'
+        : 'Non-refundable booking',
+    cancellationFeeINR: remote.cancellationFeeINR || 0,
+    emergencyContact: '',
+    bookingUrl: '',
+    notes: '',
+    checkOutDate: remote.checkOutDate,
+    nightsCount: remote.nightsCount,
+    mergedDayNumbers: remote.mergedDayNumbers,
+    mergedItemIds: remote.mergedItemIds,
+  };
 }
 
 /**
  * Two-way per-booking merge using entry timestamps (last-write-wins per item).
+ * Preserves local PDFs, QR passes, PNRs, notes & contacts strictly on device.
  */
 export function mergeAmountsOnlySnapshots(
   localBookings: TripBookingItem[],
@@ -103,7 +196,11 @@ export function mergeAmountsOnlySnapshots(
   let appliedFromRemoteCount = 0;
   let needsPush = false;
 
-  const mergedBookings = localBookings.map(item => {
+  const localIds = new Set<string>();
+  const mergedBookings: TripBookingItem[] = [];
+
+  for (const item of localBookings) {
+    localIds.add(item.id);
     const remote = remoteEntries[item.id];
     const localTs = localTimestamps[item.id] || 0;
 
@@ -111,40 +208,76 @@ export function mergeAmountsOnlySnapshots(
       if (localTs > 0) {
         needsPush = true;
       }
-      return item;
+      mergedBookings.push(item);
+      continue;
     }
 
     const remoteTs = remote.updatedAt || 0;
 
     if (remoteTs > localTs) {
       mergedTimestamps[item.id] = remoteTs;
-      if (hasAmountOrStatusDiff(item, remote)) {
+      if (remote.deleted) {
         appliedFromRemoteCount += 1;
-        return {
+        continue;
+      }
+      if (hasSyncedFieldsDiff(item, remote)) {
+        appliedFromRemoteCount += 1;
+        mergedBookings.push({
           ...item,
+          date: remote.date ?? item.date,
+          dayNumber: remote.dayNumber ?? item.dayNumber,
+          category: remote.category ?? item.category,
+          title: remote.title ?? item.title,
+          location: remote.location ?? item.location,
+          checkOutDate: remote.checkOutDate !== undefined ? remote.checkOutDate : item.checkOutDate,
+          nightsCount: remote.nightsCount !== undefined ? remote.nightsCount : item.nightsCount,
+          mergedDayNumbers:
+            remote.mergedDayNumbers !== undefined ? remote.mergedDayNumbers : item.mergedDayNumbers,
+          mergedItemIds:
+            remote.mergedItemIds !== undefined ? remote.mergedItemIds : item.mergedItemIds,
           bookingStatus: remote.bookingStatus,
           plannedCostINR: remote.plannedCostINR,
           bookedCostINR: remote.bookedCostINR,
           bookedCostOriginal: remote.bookedCostOriginal,
           bookedCurrency: remote.bookedCurrency,
           isRefundable: remote.isRefundable,
+          cancellationDeadline:
+            remote.cancellationDeadline !== undefined
+              ? remote.cancellationDeadline
+              : item.cancellationDeadline,
           cancellationFeeINR: remote.cancellationFeeINR,
-        };
+        });
+        continue;
       }
-      return item;
+      mergedBookings.push(item);
+      continue;
     }
 
-    if (localTs > remoteTs && hasAmountOrStatusDiff(item, remote)) {
+    if (localTs > remoteTs && (remote.deleted || hasSyncedFieldsDiff(item, remote))) {
       needsPush = true;
     }
 
-    return item;
-  });
+    mergedBookings.push(item);
+  }
 
-  // Also preserve newer timestamps for any items not present locally
+  // Bring in new items created/combined on partner device
   for (const [id, remote] of Object.entries(remoteEntries)) {
-    if (!mergedTimestamps[id] || remote.updatedAt > mergedTimestamps[id]) {
-      mergedTimestamps[id] = remote.updatedAt;
+    if (id.startsWith('__')) continue;
+    const remoteTs = remote.updatedAt || 0;
+    const localTs = localTimestamps[id] || 0;
+
+    if (!mergedTimestamps[id] || remoteTs > mergedTimestamps[id]) {
+      mergedTimestamps[id] = remoteTs;
+    }
+
+    if (!localIds.has(id)) {
+      if (!remote.deleted && remote.title && remoteTs > localTs) {
+        mergedBookings.push(buildBookingFromRemote(remote));
+        appliedFromRemoteCount += 1;
+      } else if (localTs > remoteTs) {
+        // Local device deleted an item that remote still has -> push deletion tombstone
+        needsPush = true;
+      }
     }
   }
 
@@ -177,7 +310,11 @@ export async function decryptSyncEnvelope(
     buildEncryptionKeyMaterial(roomCode, passphrase)
   );
   const parsed = JSON.parse(plaintext) as SyncPlaintextEnvelope;
-  if (!parsed || parsed.scope !== 'amounts_and_status' || !parsed.entries) {
+  if (
+    !parsed ||
+    (parsed.scope !== 'amounts_and_status' && parsed.scope !== 'details_and_amounts') ||
+    !parsed.entries
+  ) {
     throw new Error('Incompatible sync payload format.');
   }
   return parsed;

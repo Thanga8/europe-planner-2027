@@ -209,13 +209,24 @@ export interface ChecklistItem {
 
 export interface SyncedBookingEntry {
   id: string;
+  date?: string;
+  dayNumber?: number;
+  category?: BookingCategory;
+  title?: string;
+  location?: string;
+  checkOutDate?: string;
+  nightsCount?: number;
+  mergedDayNumbers?: number[];
+  mergedItemIds?: string[];
   bookingStatus: BookingStatus;
   plannedCostINR: number;
   bookedCostINR: number | null;
   bookedCostOriginal: number | null;
   bookedCurrency: 'INR' | 'EUR' | 'CHF';
   isRefundable: boolean;
+  cancellationDeadline?: string | null;
   cancellationFeeINR: number;
+  deleted?: boolean;
   updatedAt: number;
 }
 

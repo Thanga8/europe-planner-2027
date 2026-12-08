@@ -336,11 +336,15 @@ export const TripProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const seed = seedById.get(item.id);
       if (
         !seed ||
+        seed.title !== item.title ||
+        seed.location !== item.location ||
+        seed.date !== item.date ||
         seed.bookingStatus !== item.bookingStatus ||
         seed.plannedCostINR !== item.plannedCostINR ||
         seed.bookedCostINR !== item.bookedCostINR ||
         seed.bookedCurrency !== item.bookedCurrency ||
-        seed.isRefundable !== item.isRefundable
+        seed.isRefundable !== item.isRefundable ||
+        seed.cancellationDeadline !== item.cancellationDeadline
       ) {
         initialMap[item.id] = now;
       }
@@ -467,8 +471,8 @@ export const TripProvider: React.FC<{ children: React.ReactNode }> = ({ children
           );
           const nextVersion = Math.max(Date.now(), (remote.version || 0) + 1);
           const envelope: SyncPlaintextEnvelope = {
-            v: 1,
-            scope: 'amounts_and_status',
+            v: 2,
+            scope: 'details_and_amounts',
             updatedAt: syncedAt,
             entries: snapshotEntries,
             exchangeRates: workingRates,
@@ -896,6 +900,7 @@ export const TripProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const deleteBooking = (id: string) => {
     setBookings(prev => prev.filter(b => b.id !== id));
+    markBookingIdsUpdated([id]);
   };
 
   // Combine multiple stay items into a single consolidated multi-night booking
@@ -1081,6 +1086,14 @@ export const TripProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const baseCleanTitle = newTitle.replace(/\s*\((?:Night\s*\d+|2\s*Nights|3\s*Nights|\d+\s*Nights)[^)]*\)/i, '').trim();
 
+    const isMatchingStay = (b: TripBookingItem) =>
+      b.id === stayId ||
+      (b.category === 'stay' &&
+        ((targetStay.confirmationNumber && b.confirmationNumber === targetStay.confirmationNumber) ||
+          b.title.toLowerCase().includes(targetStay.title.toLowerCase().slice(0, 12))));
+
+    const affectedStayIds = bookingsRef.current.filter(isMatchingStay).map(b => b.id);
+
     setBookings(prev => prev.map(b => {
       if (b.id === stayId) {
         const titleSuffix = b.nightsCount && b.nightsCount > 1 
@@ -1094,11 +1107,7 @@ export const TripProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       // If it shares the same confirmation number or same hotel property
-      if (
-        b.category === 'stay' && 
-        ((targetStay.confirmationNumber && b.confirmationNumber === targetStay.confirmationNumber) ||
-         b.title.toLowerCase().includes(targetStay.title.toLowerCase().slice(0, 12)))
-      ) {
+      if (isMatchingStay(b)) {
         const titleSuffix = b.title.match(/\(Night\s*\d+\)/i)?.[0] || '';
         return {
           ...b,
@@ -1109,6 +1118,10 @@ export const TripProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return b;
     }));
+
+    if (affectedStayIds.length > 0) {
+      markBookingIdsUpdated(affectedStayIds);
+    }
 
     // Update connected wallet passes
     setPasses(prev => prev.map(p => {
