@@ -5,6 +5,7 @@ export type HeroSceneType = 'paris' | 'alps' | 'lapland' | 'village' | 'flight' 
 interface PastelHeroBannerProps {
   scene: HeroSceneType;
   badgeText?: string;
+  imageSrc?: string;
 }
 
 /**
@@ -12,7 +13,7 @@ interface PastelHeroBannerProps {
  * Sits cleanly at the top edge-to-edge under floating circular controls,
  * and smoothly fades out as the user scrolls down.
  */
-export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({ scene, badgeText }) => {
+export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({ scene, badgeText, imageSrc }) => {
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
@@ -46,7 +47,7 @@ export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({ scene, badge
       : 'from-[#E3F4FC] via-[#EEF9EE] to-[#FDF2D0]';
 
   return (
-    <div className={`relative -mx-5 sm:-mx-6 -mt-4 mb-0 h-72 sm:h-80 overflow-hidden bg-gradient-to-b ${skyGradient} select-none pointer-events-none`}>
+    <div className={`relative -mx-5 sm:-mx-6 -mt-4 mb-0 h-72 sm:h-80 overflow-hidden ${imageSrc ? 'bg-[#FBF7E6]' : `bg-gradient-to-b ${skyGradient}`} select-none pointer-events-none`}>
       <div
         className="w-full h-full will-change-transform"
         style={{
@@ -55,7 +56,16 @@ export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({ scene, badge
           transition: 'opacity 60ms linear',
         }}
       >
-        <SceneIllustration scene={scene} />
+        {imageSrc ? (
+          <img
+            src={imageSrc}
+            alt=""
+            className="w-full h-full object-cover object-[center_86%]"
+            aria-hidden="true"
+          />
+        ) : (
+          <SceneIllustration scene={scene} />
+        )}
       </div>
 
       {badgeText && opacity > 0.15 && (

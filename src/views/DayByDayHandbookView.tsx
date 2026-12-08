@@ -313,7 +313,11 @@ export const DayByDayHandbookView: React.FC<DayByDayHandbookViewProps> = ({ onOp
   return (
     <div className="pb-32 px-5 sm:px-6 max-w-xl mx-auto">
       {/* Scroll-to-Vanish Destination Flat-Vector Hero */}
-      <PastelHeroBanner scene={heroScene} badgeText={`Day ${activeDay.dayNumber} of ${itineraries.length} • ${activeDay.dayName}`} />
+      <PastelHeroBanner
+        scene={heroScene}
+        imageSrc={activeDay.dayNumber === 1 || activeDay.dayNumber === 2 ? '/paris-hero.jpg' : undefined}
+        badgeText={`Day ${activeDay.dayNumber} of ${itineraries.length} • ${activeDay.dayName}`}
+      />
 
       <div className="space-y-5 relative -mt-2">
         {/* Destination Headline & Quick Actions */}
