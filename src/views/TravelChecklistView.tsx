@@ -109,7 +109,7 @@ export const TravelChecklistView: React.FC = () => {
 
   return (
     <div className="pb-36 px-5 sm:px-6 max-w-xl mx-auto">
-      <PastelHeroBanner scene="winter" />
+      <PastelHeroBanner scene="winter" lipClassName="bg-[#ECF9FF]" />
 
       <div className="space-y-5 relative -mt-2">
         {/* Top Header */}

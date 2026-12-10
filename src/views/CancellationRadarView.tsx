@@ -478,14 +478,14 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
   return (
     <div className="pb-32 px-5 sm:px-6 max-w-xl mx-auto">
       {/* Scroll-to-Vanish Top Scenic Vector Illustration */}
-      <PastelHeroBanner scene="paris" imageSrc="/radar-hero.jpg" />
+      <PastelHeroBanner scene="paris" imageSrc="/radar-hero.jpg" lipClassName="bg-[#FFF7F2]" />
 
       <div className="space-y-5 relative -mt-2">
         {/* Header & Emergency Mode Toggle */}
         <div className={`p-5 sm:p-6 rounded-3xl transition-all ${
           isEmergencyMode
             ? 'pastel-peach border border-rose-300 shadow-sm'
-            : 'bg-white'
+            : 'glass-card'
         }`}>
           <div className="flex items-start justify-between gap-2">
             <div>

@@ -13,14 +13,14 @@
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
-    background-color: #ffffff;
+    background-color: #f4faff;
     color: #111827;
     color-scheme: light;
     font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
 
   select option {
-    background-color: #ffffff;
+    background-color: #f4faff;
     color: #111827;
   }
 }

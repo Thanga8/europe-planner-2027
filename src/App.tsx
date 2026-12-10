@@ -29,8 +29,21 @@ const MainApp: React.FC = () => {
     window.scrollTo({ top: 0 });
   };
 
+  const pageBackdropClass =
+    activeTab === 'radar'
+      ? 'bg-gradient-to-b from-[#FFF7F2] via-[#FFFBF7] to-[#F3F8FF]'
+      : activeTab === 'expenses'
+      ? 'bg-gradient-to-b from-[#F4FCEB] via-[#FAFDF5] to-[#FFFDF2]'
+      : activeTab === 'handbook'
+      ? 'bg-gradient-to-b from-[#EEF8FF] via-[#F5FBFF] to-[#F2FCF6]'
+      : activeTab === 'checklist'
+      ? 'bg-gradient-to-b from-[#ECF9FF] via-[#F5FBF9] to-[#FFFDF4]'
+      : activeTab === 'wallet'
+      ? 'bg-gradient-to-b from-[#EDF6FF] via-[#F5F9FF] to-[#F4F2FF]'
+      : 'bg-gradient-to-b from-[#F3F0FF] via-[#F7F8FF] to-[#EFF9FF]';
+
   return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased relative selection:bg-[#fa7a35] selection:text-white">
+    <div className={`min-h-screen ${pageBackdropClass} text-slate-900 flex flex-col font-sans antialiased relative transition-colors duration-300 selection:bg-[#fa7a35] selection:text-white`}>
       {/* On-Screen Mobile UI */}
       <div className="print:hidden flex flex-col min-h-screen relative z-10">
         {/* Floating/Sticky Bright Top Controls Header */}

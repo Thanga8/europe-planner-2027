@@ -6,6 +6,7 @@ interface PastelHeroBannerProps {
   scene: HeroSceneType;
   badgeText?: string;
   imageSrc?: string;
+  lipClassName?: string;
 }
 
 /**
@@ -13,7 +14,12 @@ interface PastelHeroBannerProps {
  * Sits cleanly at the top edge-to-edge under floating circular controls,
  * and smoothly fades out as the user scrolls down.
  */
-export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({ scene, badgeText, imageSrc }) => {
+export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({
+  scene,
+  badgeText,
+  imageSrc,
+  lipClassName = 'bg-[#EEF8FF]',
+}) => {
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
@@ -83,8 +89,8 @@ export const PastelHeroBanner: React.FC<PastelHeroBannerProps> = ({ scene, badge
         </div>
       )}
 
-      {/* Smooth rounded white overlap edge so the white sheet rises naturally over the artwork */}
-      <div className="absolute bottom-0 left-0 right-0 h-9 bg-white rounded-t-[2rem] shadow-[0_-6px_20px_rgba(15,23,42,0.05)]" />
+      {/* Smooth rounded overlap edge matching the page pastel canvas */}
+      <div className={`absolute bottom-0 left-0 right-0 h-9 ${lipClassName} rounded-t-[2rem] shadow-[0_-6px_20px_rgba(15,23,42,0.05)]`} />
     </div>
   );
 };

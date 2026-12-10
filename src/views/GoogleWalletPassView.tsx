@@ -219,7 +219,7 @@ export const GoogleWalletPassView: React.FC<GoogleWalletPassViewProps> = ({
 
   return (
     <div className="pb-36 px-5 sm:px-6 max-w-xl mx-auto">
-      <PastelHeroBanner scene="flight" imageSrc="/pass-hero.jpg" />
+      <PastelHeroBanner scene="flight" imageSrc="/pass-hero.jpg" lipClassName="bg-[#EDF6FF]" />
 
       <div className="space-y-5 relative -mt-2">
         {/* Header & Add Button */}

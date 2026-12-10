@@ -202,7 +202,7 @@ export const BudgetVarianceView: React.FC = () => {
   return (
     <div className="pb-32 px-5 sm:px-6 max-w-xl mx-auto">
       {/* Scroll-to-Vanish Scenic Flat-Vector Banner */}
-      <PastelHeroBanner scene="village" imageSrc="/budget-hero.jpg" />
+      <PastelHeroBanner scene="village" imageSrc="/budget-hero.jpg" lipClassName="bg-[#F4FCEB]" />
 
       <div className="space-y-6 relative -mt-2">
         <div className="flex items-start justify-between gap-2">

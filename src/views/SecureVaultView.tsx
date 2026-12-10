@@ -178,7 +178,7 @@ export const SecureVaultView: React.FC<SecureVaultViewProps> = ({ onOpenPinModal
 
   return (
     <div className="pb-36 px-5 sm:px-6 max-w-xl mx-auto">
-      <PastelHeroBanner scene="nordic" />
+      <PastelHeroBanner scene="nordic" lipClassName="bg-[#F3F0FF]" />
 
       <div className="space-y-5 relative -mt-2">
         {/* Security Status Hero Card */}
