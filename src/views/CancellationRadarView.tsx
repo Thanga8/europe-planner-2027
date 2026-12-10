@@ -478,7 +478,7 @@ export const CancellationRadarView: React.FC<CancellationRadarViewProps> = ({ on
   return (
     <div className="pb-32 px-5 sm:px-6 max-w-xl mx-auto">
       {/* Scroll-to-Vanish Top Scenic Vector Illustration */}
-      <PastelHeroBanner scene="paris" />
+      <PastelHeroBanner scene="paris" imageSrc="/radar-hero.jpg" />
 
       <div className="space-y-5 relative -mt-2">
         {/* Header & Emergency Mode Toggle */}
