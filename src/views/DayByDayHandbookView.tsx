@@ -20,23 +20,86 @@ import {
   Sparkles,
   FileText,
   ArrowLeftRight,
-  CloudSnow,
-  CloudRain,
   Navigation,
   Wallet,
   Coins,
-  Receipt,
   RefreshCw,
   Utensils,
-  ShoppingBag
+  ShoppingBag,
+  Train,
+  Flag,
+  Compass
 } from 'lucide-react';
 import { useTrip } from '../context/TripContext';
 import { DayItinerary, DayItineraryItem, PocketExpense, PocketExpenseCategory } from '../types';
 import { DayMapComponent } from '../components/DayMapComponent';
-import { DepartureAssistantCard } from '../components/DepartureAssistantCard';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { PastelHeroBanner, HeroSceneType } from '../components/PastelHeroBanner';
 import { fetchLiveWeather, LiveWeatherReport } from '../services/weatherService';
+
+type TimelineStopCategory = 'activity' | 'travel' | 'food' | 'stay';
+
+function classifyTimelineStop(item: DayItineraryItem, index: number, total: number): {
+  category: TimelineStopCategory;
+  timeLabel: string;
+  badgeLabel: string;
+  isTrain: boolean;
+  isFlight: boolean;
+} {
+  const txt = item.text.toLowerCase();
+  const isFlight = /\b(flight|fly|cdg|hyd|hel|zrh|rvn|finnair|etihad|lufthansa|airport|touchdown)\b/i.test(txt);
+  const isTrain = /\b(train|tgv|rer|s-bahn|zentralbahn|express|vr|rail|roissybus|transfer|coach|bus)\b/i.test(txt);
+
+  let category: TimelineStopCategory = item.category || 'activity';
+  if (!item.category) {
+    if (/\b(croissant|boulangerie|breakfast|lunch|dinner|gourmet|berry juice|gingerbread|chocolate.*tasting|tasting|dining|cafe|café|coffee|restaurant)\b/i.test(txt)) {
+      category = 'food';
+    } else if (isFlight || isTrain || /\b(station|arrival at|luggage at)\b/i.test(txt)) {
+      category = 'travel';
+    } else if (/\b(check-in|check in|hotel|check-out|check out|city center apartment)\b/i.test(txt) && !/\bigloo\b/i.test(txt)) {
+      category = 'stay';
+    } else {
+      category = 'activity';
+    }
+  }
+
+  let timeLabel = (item.time || '').trim();
+  if (!timeLabel) {
+    const timeMatch = item.text.match(/\b(\d{1,2}:\d{2}\s*(?:AM|PM)?)\b/i);
+    if (timeMatch) {
+      timeLabel = timeMatch[1].toUpperCase();
+    } else if (/^early morning/i.test(txt)) {
+      timeLabel = 'Early AM';
+    } else if (/^morning/i.test(txt)) {
+      timeLabel = 'Morning';
+    } else if (/^afternoon/i.test(txt)) {
+      timeLabel = 'Afternoon';
+    } else if (/^evening|sunset|night/i.test(txt)) {
+      timeLabel = 'Evening';
+    } else if (index === 0) {
+      timeLabel = 'Morning';
+    } else if (index >= total - 1) {
+      timeLabel = 'Evening';
+    } else {
+      timeLabel = index === 1 ? 'Midday' : 'Afternoon';
+    }
+  }
+
+  const badgeLabel =
+    category === 'travel'
+      ? isFlight
+        ? 'Flight'
+        : isTrain
+        ? 'Transit'
+        : 'Transfer'
+      : category === 'food'
+      ? 'Food & Café'
+      : category === 'stay'
+      ? 'Stay'
+      : 'Experience';
+
+  return { category, timeLabel, badgeLabel, isTrain, isFlight };
+}
 
 interface DayByDayHandbookViewProps {
   onOpenPass: (passId: string) => void;
@@ -228,9 +291,15 @@ export const DayByDayHandbookView: React.FC<DayByDayHandbookViewProps> = ({ onOp
   };
 
   // Update a single stop's field
-  const handleUpdateItemField = (index: number, field: 'text' | 'time', value: string) => {
+  const handleUpdateItemField = (index: number, field: 'text' | 'time' | 'category', value: string) => {
     setEditTimelineItems(editTimelineItems.map((item, idx) => {
       if (idx === index) {
+        if (field === 'category') {
+          return {
+            ...item,
+            category: value === 'auto' ? undefined : (value as TimelineStopCategory),
+          };
+        }
         return { ...item, [field]: value };
       }
       return item;
@@ -450,234 +519,349 @@ export const DayByDayHandbookView: React.FC<DayByDayHandbookViewProps> = ({ onOp
           </div>
         </div>
 
-        {/* 4 Signature Pastel Bento Info Tiles ("About Day X") */}
-        <div className="p-5 rounded-3xl glass-card space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black text-slate-900">About Day {activeDay.dayNumber}</h3>
-            <span className="text-[11px] font-bold text-slate-500">{timelineItems.length} stops planned</span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5 text-xs">
-            <div className="p-3.5 rounded-2xl pastel-sky border flex items-center space-x-2.5">
-              <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0">
-                <Sun className="w-4 h-4 text-[#fa7a35]" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold opacity-75 uppercase block">Daylight</span>
-                <span className="text-xs font-black text-slate-900 block truncate">{activeDay.daylightHours}</span>
-              </div>
+        {/* Compact Weather Widget ONLY (just temp, conditions & forecast at a glance) */}
+        <div className="p-3.5 sm:p-4 rounded-3xl glass-card border border-slate-200/80 flex items-center justify-between gap-3">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl pastel-sky border flex items-center justify-center shrink-0">
+              <ThermometerSnowflake className="w-5 h-5 text-sky-700" />
             </div>
-
-            <div className="p-3.5 rounded-2xl pastel-peach border flex items-center space-x-2.5">
-              <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0">
-                <ThermometerSnowflake className="w-4 h-4 text-sky-700" />
+            <div className="min-w-0">
+              <div className="flex items-center space-x-1.5 text-[10px] font-black uppercase tracking-wider text-sky-800">
+                <span>{liveWeather ? liveWeather.city : activeDay.location.split(',')[0]} Weather</span>
+                {liveWeather?.sunrise && liveWeather?.sunset && (
+                  <span className="text-slate-400 font-bold">• 🌅 {liveWeather.sunrise} / 🌇 {liveWeather.sunset}</span>
+                )}
               </div>
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold opacity-75 uppercase block">Weather</span>
-                <span className="text-xs font-black text-slate-900 block truncate">{activeDay.weatherTip}</span>
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-2xl pastel-mint border flex items-center space-x-2.5">
-              <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0">
-                <Shirt className="w-4 h-4 text-emerald-700" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold opacity-75 uppercase block">Attire</span>
-                <span className="text-xs font-black text-slate-900 block truncate">{activeDay.clothingTip}</span>
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-2xl pastel-butter border flex items-center space-x-2.5">
-              <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0">
-                <Calendar className="w-4 h-4 text-amber-700" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold opacity-75 uppercase block">Bookings</span>
-                <span className="text-xs font-black text-slate-900 block truncate">{dayBookings.length} linked • {dayPasses.length} passes</span>
-              </div>
+              {liveWeather ? (
+                <p className="text-xs font-extrabold text-slate-800 truncate mt-0.5">
+                  {liveWeather.conditionText} • H: {liveWeather.maxTemp}° L: {liveWeather.minTemp}° •{' '}
+                  {liveWeather.snowfallSumCm > 0
+                    ? `${liveWeather.snowfallSumCm}cm snow`
+                    : `${liveWeather.precipitationProbability}% rain`}
+                </p>
+              ) : isFetchingWeather ? (
+                <p className="text-xs font-bold text-sky-700 animate-pulse mt-0.5">Loading forecast...</p>
+              ) : (
+                <p className="text-xs font-bold text-slate-600 truncate mt-0.5">{activeDay.weatherTip}</p>
+              )}
             </div>
           </div>
 
-          {/* Clothing Full Tip */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center space-x-2.5 text-xs text-slate-700 font-medium">
-            <Shirt className="w-4 h-4 text-[#fa7a35] shrink-0" />
-            <span><strong className="text-slate-900">Clothing Guide:</strong> {activeDay.clothingTip}</span>
-          </div>
-
-          {/* Live Open-Meteo Satellite Weather Forecast */}
-          <div className="p-4 rounded-2xl pastel-sky border text-xs space-y-2.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-1.5 font-black text-sky-950 uppercase tracking-wider text-[10px]">
-                <Sparkles className="w-3.5 h-3.5 text-[#fa7a35]" />
-                <span>Live Open-Meteo Forecast • {liveWeather ? liveWeather.city : activeDay.location.split(',')[0]}</span>
-              </div>
-              <button
-                type="button"
-                onClick={handleRefreshWeather}
-                disabled={isFetchingWeather}
-                className="px-2 py-0.5 rounded-full bg-white border border-sky-200 text-slate-800 hover:bg-slate-50 transition active:scale-95 flex items-center space-x-1 text-[10px] font-bold"
-                title="Refresh Live Weather"
-              >
-                <RefreshCw className={`w-3 h-3 text-[#fa7a35] ${isFetchingWeather ? 'animate-spin' : ''}`} />
-                <span className="hidden sm:inline">Refresh</span>
-              </button>
-            </div>
-
-            {liveWeather ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5 text-slate-900">
-                <div className="bg-white p-2.5 rounded-xl border border-sky-100">
-                  <span className="text-[10px] text-slate-500 font-bold block">Temp</span>
-                  <span className="text-base font-black text-slate-900 block mt-0.5">
-                    {liveWeather.currentTemp}°C
-                  </span>
-                  <span className="text-[10px] text-slate-500 font-medium">
-                    Feels {liveWeather.apparentTemp}°C
-                  </span>
-                </div>
-
-                <div className="bg-white p-2.5 rounded-xl border border-sky-100">
-                  <span className="text-[10px] text-slate-500 font-bold block">Conditions</span>
-                  <span className="text-xs font-black text-slate-900 block mt-1 truncate">
-                    {liveWeather.conditionText}
-                  </span>
-                  <span className="text-[10px] text-slate-500 font-medium">
-                    H: {liveWeather.maxTemp}° • L: {liveWeather.minTemp}°
-                  </span>
-                </div>
-
-                <div className="bg-white p-2.5 rounded-xl border border-sky-100">
-                  <span className="text-[10px] text-slate-500 font-bold block">
-                    {liveWeather.isSnowing || liveWeather.snowfallSumCm > 0 ? 'Snow' : 'Rain'}
-                  </span>
-                  <div className="flex items-center space-x-1 mt-0.5">
-                    {liveWeather.snowfallSumCm > 0 ? (
-                      <>
-                        <CloudSnow className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                        <span className="text-xs font-black text-slate-900">{liveWeather.snowfallSumCm} cm snow</span>
-                      </>
-                    ) : (
-                      <>
-                        <CloudRain className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                        <span className="text-xs font-black text-slate-900">{liveWeather.precipitationProbability}% precip</span>
-                      </>
-                    )}
-                  </div>
-                  <span className="text-[10px] text-slate-500 font-medium">Probability</span>
-                </div>
-
-                <div className="bg-white p-2.5 rounded-xl border border-sky-100">
-                  <span className="text-[10px] text-slate-500 font-bold block">Sun</span>
-                  <span className="text-[11px] font-black text-slate-900 block mt-0.5">
-                    🌅 {liveWeather.sunrise || '--:--'}
-                  </span>
-                  <span className="text-[11px] font-black text-slate-700 block">
-                    🌇 {liveWeather.sunset || '--:--'}
-                  </span>
-                </div>
-              </div>
-            ) : isFetchingWeather ? (
-              <div className="py-2 text-center text-xs font-bold text-sky-900 animate-pulse">
-                Fetching real-time weather...
-              </div>
-            ) : (
-              <div className="py-1 text-center text-xs text-slate-600 font-medium">
-                Live forecast available when online. Planned: {activeDay.weatherTip}
+          <div className="flex items-center space-x-2 shrink-0">
+            {liveWeather && (
+              <div className="text-right">
+                <span className="text-lg font-black text-slate-900 leading-none block">
+                  {liveWeather.currentTemp}°C
+                </span>
+                <span className="text-[10px] font-bold text-slate-500 block mt-0.5">
+                  Feels {liveWeather.apparentTemp}°
+                </span>
               </div>
             )}
+            <button
+              type="button"
+              onClick={handleRefreshWeather}
+              disabled={isFetchingWeather}
+              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 flex items-center justify-center transition active:scale-95"
+              title="Refresh Live Weather"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-[#fa7a35] ${isFetchingWeather ? 'animate-spin' : ''}`} />
+            </button>
           </div>
+        </div>
 
-          {activeDay.notes && (
-            <div className="p-4 rounded-2xl pastel-butter border text-xs font-medium space-y-1">
-              <div className="flex items-center space-x-1.5 font-black uppercase tracking-wider text-[10px]">
-                <FileText className="w-3.5 h-3.5 text-[#fa7a35]" />
-                <span>Personal Day Reminders & Notes:</span>
-              </div>
-              <p className="whitespace-pre-line text-slate-900 font-bold leading-relaxed">
-                {activeDay.notes}
+        {/* MAIN ATTRACTION: Styled Day-Wise Itinerary Timeline */}
+        <div className="space-y-3.5">
+          <div className="flex items-center justify-between px-1">
+            <div>
+              <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center space-x-2">
+                <Compass className="w-4 h-4 text-[#fa7a35]" />
+                <span>Day {activeDay.dayNumber} Itinerary</span>
+              </h2>
+              <p className="text-[11px] font-semibold text-slate-500">
+                {timelineItems.filter(i => i.completed).length} of {timelineItems.length} stops completed • Tap a card to check off
               </p>
             </div>
-          )}
+
+            <button
+              type="button"
+              onClick={handleOpenEditModal}
+              className="px-3 py-1.5 rounded-full glass-pill text-[#fa7a35] hover:bg-orange-50 font-black text-xs flex items-center space-x-1 transition active:scale-95"
+            >
+              <Edit3 className="w-3 h-3" />
+              <span>Customize</span>
+            </button>
+          </div>
+
+          <div className="relative pl-8 space-y-4 before:absolute before:left-[11px] before:top-4 before:bottom-6 before:w-0.5 before:bg-slate-200">
+            {timelineItems.map((item, index) => {
+              const isDone = Boolean(item.completed);
+              const meta = classifyTimelineStop(item, index, timelineItems.length);
+
+              const StopIcon =
+                meta.category === 'travel'
+                  ? meta.isFlight
+                    ? Plane
+                    : meta.isTrain
+                    ? Train
+                    : Navigation
+                  : meta.category === 'food'
+                  ? Utensils
+                  : meta.category === 'stay'
+                  ? Bed
+                  : Sparkles;
+
+              return (
+                <div
+                  key={item.id || index}
+                  className="relative group cursor-pointer select-none"
+                  onClick={() => toggleItineraryItemCompleted(activeDay.dayNumber, item.id || index)}
+                >
+                  {/* Timeline Rail Node */}
+                  <button
+                    type="button"
+                    onClick={e => {
+                      e.stopPropagation();
+                      toggleItineraryItemCompleted(activeDay.dayNumber, item.id || index);
+                    }}
+                    className="absolute -left-8 top-1 transition active:scale-90 z-10"
+                    title={isDone ? 'Mark as incomplete' : 'Mark as completed'}
+                  >
+                    {isDone ? (
+                      <div className="w-6 h-6 rounded-full bg-[#fa7a35] text-white flex items-center justify-center shadow-xs ring-4 ring-white">
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      </div>
+                    ) : meta.category === 'activity' ? (
+                      <div className="w-6 h-6 rounded-full bg-white border-2 border-[#fa7a35] flex items-center justify-center ring-4 ring-white">
+                        <div className="w-2 h-2 rounded-full bg-[#fa7a35]" />
+                      </div>
+                    ) : meta.category === 'travel' ? (
+                      <div className="w-6 h-6 rounded-full bg-[#e3f4fc] border-2 border-sky-400 flex items-center justify-center ring-4 ring-white">
+                        <div className="w-2 h-2 rounded-full bg-sky-600" />
+                      </div>
+                    ) : meta.category === 'food' ? (
+                      <div className="w-6 h-6 rounded-full bg-[#fdf2d0] border-2 border-amber-400 flex items-center justify-center ring-4 ring-white">
+                        <div className="w-2 h-2 rounded-full bg-amber-600" />
+                      </div>
+                    ) : (
+                      <div className="w-6 h-6 rounded-full bg-[#ffe8e2] border-2 border-rose-400 flex items-center justify-center ring-4 ring-white">
+                        <div className="w-2 h-2 rounded-full bg-rose-500" />
+                      </div>
+                    )}
+                  </button>
+
+                  {/* Timestamp Header Row Above Card */}
+                  <div className="flex items-center justify-between mb-1.5 pr-1">
+                    <span className={`text-[11px] font-black tracking-wide uppercase ${
+                      meta.category === 'activity'
+                        ? 'text-[#fa7a35]'
+                        : meta.category === 'travel'
+                        ? 'text-sky-700'
+                        : meta.category === 'food'
+                        ? 'text-amber-700'
+                        : 'text-rose-700'
+                    }`}>
+                      {meta.timeLabel}
+                    </span>
+                    <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                      Stop {index + 1}
+                    </span>
+                  </div>
+
+                  {/* Distinct Styled Cards by Stop Category */}
+                  {meta.category === 'activity' ? (
+                    <div
+                      className={`rounded-3xl overflow-hidden border transition-all shadow-xs active:scale-[0.99] ${
+                        isDone
+                          ? 'bg-slate-50 border-slate-200 opacity-70'
+                          : 'bg-white border-emerald-200/80 hover:shadow-md'
+                      }`}
+                    >
+                      {/* Featured Scenic Accent Banner */}
+                      <div
+                        className={`px-4 py-2.5 flex items-center justify-between border-b ${
+                          isFinlandDay
+                            ? 'bg-gradient-to-r from-[#13294B] via-[#1b3a63] to-[#1e4d4f] text-white border-slate-700'
+                            : isSwitzerlandDay
+                            ? 'bg-gradient-to-r from-[#e3f4fc] via-[#eef9ff] to-[#e3f5ce] text-slate-900 border-sky-200/70'
+                            : 'bg-gradient-to-r from-[#fdf2d0] via-[#ffe8e2] to-[#e3f5ce] text-slate-900 border-amber-200/60'
+                        }`}
+                      >
+                        <div className="flex items-center space-x-2">
+                          <div className={`w-7 h-7 rounded-full flex items-center justify-center ${
+                            isFinlandDay ? 'bg-white/15 text-emerald-300' : 'bg-white text-[#fa7a35] shadow-2xs'
+                          }`}>
+                            <StopIcon className="w-3.5 h-3.5" />
+                          </div>
+                          <span className={`text-[10px] font-black uppercase tracking-widest ${
+                            isFinlandDay ? 'text-emerald-200' : 'text-slate-700'
+                          }`}>
+                            Featured {meta.badgeLabel}
+                          </span>
+                        </div>
+                        <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${
+                          isDone
+                            ? 'bg-emerald-500 text-white'
+                            : isFinlandDay
+                            ? 'bg-white/15 text-white'
+                            : 'bg-white/90 text-slate-800 border border-slate-200/70'
+                        }`}>
+                          {isDone ? 'Done ✓' : 'Activity'}
+                        </span>
+                      </div>
+
+                      <div className="p-4 sm:p-5">
+                        <p className={`text-[15px] sm:text-base font-black leading-snug ${
+                          isDone ? 'line-through text-slate-400' : 'text-slate-900'
+                        }`}>
+                          {item.text}
+                        </p>
+                      </div>
+                    </div>
+                  ) : meta.category === 'travel' ? (
+                    <div
+                      className={`p-4 sm:p-4.5 rounded-3xl border transition-all active:scale-[0.99] flex items-center space-x-3.5 ${
+                        isDone
+                          ? 'bg-slate-50 border-slate-200 opacity-70'
+                          : 'pastel-sky border-sky-200 hover:shadow-sm'
+                      }`}
+                    >
+                      <div className="w-11 h-11 rounded-2xl bg-white border border-sky-200 text-sky-700 flex items-center justify-center shrink-0 shadow-2xs">
+                        <StopIcon className="w-5 h-5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/90 text-sky-900 inline-block mb-1">
+                          {meta.badgeLabel}
+                        </span>
+                        <p className={`text-sm font-black leading-snug ${
+                          isDone ? 'line-through text-slate-400' : 'text-slate-900'
+                        }`}>
+                          {item.text}
+                        </p>
+                      </div>
+                    </div>
+                  ) : meta.category === 'food' ? (
+                    <div
+                      className={`p-4 sm:p-4.5 rounded-3xl border transition-all active:scale-[0.99] flex items-center space-x-3.5 ${
+                        isDone
+                          ? 'bg-slate-50 border-slate-200 opacity-70'
+                          : 'pastel-butter border-amber-200 hover:shadow-sm'
+                      }`}
+                    >
+                      <div className="w-11 h-11 rounded-2xl bg-white border border-amber-200 text-amber-700 flex items-center justify-center shrink-0 shadow-2xs">
+                        <Utensils className="w-5 h-5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/90 text-amber-900 inline-block mb-1">
+                          {meta.badgeLabel}
+                        </span>
+                        <p className={`text-sm font-black leading-snug ${
+                          isDone ? 'line-through text-slate-400' : 'text-slate-900'
+                        }`}>
+                          {item.text}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      className={`p-4 sm:p-4.5 rounded-3xl border transition-all active:scale-[0.99] flex items-center space-x-3.5 ${
+                        isDone
+                          ? 'bg-slate-50 border-slate-200 opacity-70'
+                          : 'pastel-peach border-rose-200 hover:shadow-sm'
+                      }`}
+                    >
+                      <div className="w-11 h-11 rounded-2xl bg-white border border-rose-200 text-rose-700 flex items-center justify-center shrink-0 shadow-2xs">
+                        <Bed className="w-5 h-5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/90 text-rose-900 inline-block mb-1">
+                          {meta.badgeLabel}
+                        </span>
+                        <p className={`text-sm font-black leading-snug ${
+                          isDone ? 'line-through text-slate-400' : 'text-slate-900'
+                        }`}>
+                          {item.text}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {/* End of Day Marker (mirroring Tokyo reference) */}
+            <div className="relative pt-1 flex items-center space-x-2 text-xs font-bold text-slate-400">
+              <div className="absolute -left-8 w-6 h-6 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center ring-4 ring-white">
+                <Flag className="w-3 h-3 text-slate-500" />
+              </div>
+              <span>End of Day {activeDay.dayNumber}</span>
+            </div>
+          </div>
         </div>
+
+        {/* Personal Notes Banner (if any) */}
+        {activeDay.notes && (
+          <div className="p-4 rounded-3xl pastel-butter border text-xs font-medium space-y-1">
+            <div className="flex items-center space-x-1.5 font-black uppercase tracking-wider text-[10px]">
+              <FileText className="w-3.5 h-3.5 text-[#fa7a35]" />
+              <span>Personal Day Reminders & Notes</span>
+            </div>
+            <p className="whitespace-pre-line text-slate-900 font-bold leading-relaxed">
+              {activeDay.notes}
+            </p>
+          </div>
+        )}
 
         {/* Interactive Visual Map for Today's Route & Stops */}
         <ErrorBoundary fallbackTitle="Map currently unavailable" fallbackMessage="Map view can be opened directly in Google Maps.">
           <DayMapComponent activeDay={activeDay} dayBookings={dayBookings} />
         </ErrorBoundary>
 
-        {/* Smart Departure Assistant Card */}
-        <ErrorBoundary fallbackTitle="Departure Assistant unavailable">
-          <DepartureAssistantCard dayNumber={activeDay.dayNumber} />
-        </ErrorBoundary>
-
-        {/* Interactive Curated Experiences Plan */}
-        <div className="p-5 sm:p-6 rounded-3xl glass-card space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center space-x-2">
-              <Clock className="w-4 h-4 text-[#fa7a35]" />
-              <span>Curated Experiences</span>
-            </h3>
-
-            <div className="flex items-center space-x-2">
-              <span className="text-[10px] font-bold text-slate-500">
-                {timelineItems.filter(i => i.completed).length}/{timelineItems.length} Done
+        {/* Separate Focus Info Boxes (Moved cleanly below Itinerary & Map) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          {/* Daylight Window Box */}
+          <div className="p-4 rounded-3xl pastel-sky border flex items-start space-x-3">
+            <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0">
+              <Sun className="w-4 h-4 text-[#fa7a35]" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] font-black uppercase tracking-wider opacity-75 block">
+                Daylight Window
               </span>
-              <button
-                type="button"
-                onClick={handleOpenEditModal}
-                className="text-[#fa7a35] hover:text-[#e86722] font-black text-xs flex items-center space-x-1"
-              >
-                <Edit3 className="w-3 h-3" />
-                <span>Customize</span>
-              </button>
+              <span className="text-xs font-black text-slate-900 block mt-0.5 leading-snug">
+                {activeDay.daylightHours}
+              </span>
             </div>
           </div>
 
-          <div className="relative pl-7 space-y-4 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
-            {timelineItems.map((item, index) => {
-              const isDone = Boolean(item.completed);
+          {/* Linked Bookings Box */}
+          <div className="p-4 rounded-3xl pastel-butter border flex items-start space-x-3">
+            <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0">
+              <Calendar className="w-4 h-4 text-amber-700" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] font-black uppercase tracking-wider opacity-75 block">
+                Bookings & Passes
+              </span>
+              <span className="text-xs font-black text-slate-900 block mt-0.5 leading-snug">
+                {dayBookings.length} linked bookings • {dayPasses.length} passes
+              </span>
+            </div>
+          </div>
+        </div>
 
-              return (
-                <div 
-                  key={item.id || index} 
-                  className="relative group flex items-start space-x-3 cursor-pointer select-none"
-                  onClick={() => toggleItineraryItemCompleted(activeDay.dayNumber, item.id || index)}
-                >
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleItineraryItemCompleted(activeDay.dayNumber, item.id || index);
-                    }}
-                    className="absolute -left-[27px] top-0.5 transition active:scale-90"
-                    title={isDone ? 'Mark as incomplete' : 'Mark as completed'}
-                  >
-                    {isDone ? (
-                      <div className="w-5 h-5 rounded-full bg-[#fa7a35] text-white flex items-center justify-center shadow-xs">
-                        <Check className="w-3 h-3 stroke-[3]" />
-                      </div>
-                    ) : (
-                      <div className="w-5 h-5 rounded-full bg-white border-2 border-slate-300 group-hover:border-[#fa7a35] transition" />
-                    )}
-                  </button>
-
-                  <div className="flex-1">
-                    {item.time && (
-                      <span className="inline-block px-2 py-0.5 rounded-full pastel-sky border text-[10px] font-black mr-2 uppercase tracking-wide">
-                        {item.time}
-                      </span>
-                    )}
-                    <span className={`text-sm leading-relaxed transition ${
-                      isDone 
-                        ? 'line-through text-slate-400 font-medium' 
-                        : 'text-slate-900 font-bold'
-                    }`}>
-                      {item.text}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
+        {/* Dedicated Clothing & Attire Guide Box */}
+        <div className="p-4 rounded-3xl pastel-mint border flex items-start space-x-3 text-xs">
+          <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0">
+            <Shirt className="w-4 h-4 text-emerald-700" />
+          </div>
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-900/75 block">
+              Clothing & Attire Guide
+            </span>
+            <p className="text-xs font-bold text-slate-900 mt-0.5 leading-relaxed">
+              {activeDay.clothingTip}
+            </p>
           </div>
         </div>
 
@@ -1012,33 +1196,61 @@ export const DayByDayHandbookView: React.FC<DayByDayHandbookViewProps> = ({ onOp
 
               <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
                 {editTimelineItems.map((item, idx) => (
-                  <div key={idx} className="p-3 rounded-2xl glass-subcard flex items-start space-x-2">
-                    <div className="w-20 shrink-0">
-                      <input
-                        type="text"
-                        value={item.time || ''}
-                        onChange={e => handleUpdateItemField(idx, 'time', e.target.value)}
-                        placeholder="e.g. 09:30 AM"
-                        className="w-full glass-input rounded-xl px-2 py-1.5 font-bold text-[10px] text-center"
-                      />
+                  <div key={idx} className="p-3 rounded-2xl glass-subcard space-y-2">
+                    <div className="flex items-start space-x-2">
+                      <div className="w-20 shrink-0">
+                        <input
+                          type="text"
+                          value={item.time || ''}
+                          onChange={e => handleUpdateItemField(idx, 'time', e.target.value)}
+                          placeholder="09:30 AM"
+                          className="w-full glass-input rounded-xl px-2 py-1.5 font-bold text-[10px] text-center"
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <input
+                          type="text"
+                          value={item.text}
+                          onChange={e => handleUpdateItemField(idx, 'text', e.target.value)}
+                          placeholder="Activity description..."
+                          className="w-full glass-input rounded-xl px-3 py-1.5 font-bold text-xs"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveTimelineItem(idx)}
+                        className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition"
+                        title="Remove activity"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
-                    <div className="flex-1">
-                      <input
-                        type="text"
-                        value={item.text}
-                        onChange={e => handleUpdateItemField(idx, 'text', e.target.value)}
-                        placeholder="Activity description..."
-                        className="w-full glass-input rounded-xl px-3 py-1.5 font-bold text-xs"
-                      />
+                    <div className="flex items-center space-x-1.5 text-[10px]">
+                      <span className="text-slate-500 font-bold mr-1">Style:</span>
+                      {[
+                        { id: 'auto', label: 'Auto' },
+                        { id: 'activity', label: 'Activity' },
+                        { id: 'travel', label: 'Travel' },
+                        { id: 'food', label: 'Food' },
+                        { id: 'stay', label: 'Stay' },
+                      ].map(opt => {
+                        const isSelected = (item.category || 'auto') === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleUpdateItemField(idx, 'category', opt.id)}
+                            className={`px-2 py-0.5 rounded-full font-bold transition ${
+                              isSelected
+                                ? 'glass-pill-active'
+                                : 'bg-white text-slate-600 border border-slate-200'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveTimelineItem(idx)}
-                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition"
-                      title="Remove activity"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
                   </div>
                 ))}
               </div>

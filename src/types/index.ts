@@ -148,6 +148,7 @@ export interface DayItineraryItem {
   id: string;
   text: string;
   time?: string; // e.g. "09:00 AM", "Morning", "Afternoon", "Evening"
+  category?: 'activity' | 'travel' | 'food' | 'stay';
   completed?: boolean;
 }
 
