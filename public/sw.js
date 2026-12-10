@@ -1,4 +1,4 @@
-const CACHE_NAME = 'europe27-v45';
+const CACHE_NAME = 'europe27-v46';
 
 const STATIC_ASSETS = [
   '/',

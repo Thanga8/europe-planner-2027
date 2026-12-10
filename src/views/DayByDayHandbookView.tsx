@@ -1,15 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Sun, 
   MapPin, 
   Ticket, 
   ChevronRight, 
   ThermometerSnowflake, 
-  Shirt, 
   Clock, 
   Plane, 
   Bed, 
-  Calendar,
   CheckCircle2,
   Edit3,
   Plus,
@@ -818,54 +815,6 @@ export const DayByDayHandbookView: React.FC<DayByDayHandbookViewProps> = ({ onOp
         <ErrorBoundary fallbackTitle="Map currently unavailable" fallbackMessage="Map view can be opened directly in Google Maps.">
           <DayMapComponent activeDay={activeDay} dayBookings={dayBookings} />
         </ErrorBoundary>
-
-        {/* Separate Focus Info Boxes (Moved cleanly below Itinerary & Map) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          {/* Daylight Window Box */}
-          <div className="p-4 rounded-3xl pastel-sky border flex items-start space-x-3">
-            <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0">
-              <Sun className="w-4 h-4 text-[#fa7a35]" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-black uppercase tracking-wider opacity-75 block">
-                Daylight Window
-              </span>
-              <span className="text-xs font-black text-slate-900 block mt-0.5 leading-snug">
-                {activeDay.daylightHours}
-              </span>
-            </div>
-          </div>
-
-          {/* Linked Bookings Box */}
-          <div className="p-4 rounded-3xl pastel-butter border flex items-start space-x-3">
-            <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0">
-              <Calendar className="w-4 h-4 text-amber-700" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-black uppercase tracking-wider opacity-75 block">
-                Bookings & Passes
-              </span>
-              <span className="text-xs font-black text-slate-900 block mt-0.5 leading-snug">
-                {dayBookings.length} linked bookings • {dayPasses.length} passes
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Dedicated Clothing & Attire Guide Box */}
-        <div className="p-4 rounded-3xl pastel-mint border flex items-start space-x-3 text-xs">
-          <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0">
-            <Shirt className="w-4 h-4 text-emerald-700" />
-          </div>
-          <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-900/75 block">
-              Clothing & Attire Guide
-            </span>
-            <p className="text-xs font-bold text-slate-900 mt-0.5 leading-relaxed">
-              {activeDay.clothingTip}
-            </p>
-          </div>
-        </div>
       </div>
 
       {/* Move / Swap Day Modal */}
