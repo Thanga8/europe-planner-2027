@@ -90,7 +90,21 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({ onOpenVaultSettings 
     }
   };
 
-  const handleApplyUpdate = () => {
+  const handleApplyUpdate = async () => {
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg?.waiting) {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+      }
+    } catch {
+      // Fall through to reload
+    }
     window.location.reload();
   };
 

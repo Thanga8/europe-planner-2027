@@ -1176,21 +1176,23 @@ export const DayByDayHandbookView: React.FC<DayByDayHandbookViewProps> = ({ onOp
       )}
 
       {/* Stacked Floating Bubbles: Digital Vouchers + Today's Pocket Expenses */}
-      <div className="fixed bottom-24 right-4 sm:right-6 z-30 flex flex-col items-end space-y-3">
-        {dayPasses.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setIsVouchersModalOpen(true)}
-            className="relative w-14 h-14 rounded-full bg-gradient-to-br from-[#38bdf8] to-[#0284c7] text-white shadow-[0_10px_28px_-4px_rgba(2,132,199,0.5)] ring-4 ring-white/95 flex items-center justify-center hover:scale-105 active:scale-95 transition"
-            title={`Digital Vouchers For Day ${activeDay.dayNumber} (${dayPasses.length})`}
-            aria-label="Open Digital Vouchers For Today"
-          >
-            <Ticket className="w-6 h-6" />
-            <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#fa7a35] text-white text-[10px] font-black flex items-center justify-center border-2 border-white shadow-xs">
-              {dayPasses.length}
-            </span>
-          </button>
-        )}
+      <div className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 sm:right-6 z-[35] flex flex-col items-end space-y-3">
+        <button
+          type="button"
+          onClick={() => setIsVouchersModalOpen(true)}
+          className={`relative w-14 h-14 rounded-full text-white ring-4 ring-white/95 flex items-center justify-center hover:scale-105 active:scale-95 transition ${
+            dayPasses.length > 0
+              ? 'bg-gradient-to-br from-[#38bdf8] to-[#0284c7] shadow-[0_10px_28px_-4px_rgba(2,132,199,0.5)]'
+              : 'bg-gradient-to-br from-[#7dd3fc] to-[#0ea5e9] shadow-[0_8px_22px_-4px_rgba(14,165,233,0.4)]'
+          }`}
+          title={`Digital Vouchers For Day ${activeDay.dayNumber} (${dayPasses.length})`}
+          aria-label="Open Digital Vouchers For Today"
+        >
+          <Ticket className="w-6 h-6" />
+          <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#fa7a35] text-white text-[10px] font-black flex items-center justify-center border-2 border-white shadow-xs">
+            {dayPasses.length}
+          </span>
+        </button>
 
         <div className="flex items-center space-x-2">
           {todayPocketTotalINR > 0 && (
@@ -1246,7 +1248,7 @@ export const DayByDayHandbookView: React.FC<DayByDayHandbookViewProps> = ({ onOp
             </div>
 
             <div className="space-y-3">
-              {dayPasses.map(pass => (
+              {(dayPasses.length > 0 ? dayPasses : passes).map(pass => (
                 <div
                   key={pass.id}
                   onClick={() => {
@@ -1284,6 +1286,11 @@ export const DayByDayHandbookView: React.FC<DayByDayHandbookViewProps> = ({ onOp
                   </div>
                 </div>
               ))}
+              {dayPasses.length === 0 && (
+                <p className="text-[11px] font-semibold text-slate-500 text-center pt-1">
+                  Showing all {passes.length} trip passes (none pinned specifically to Day {activeDay.dayNumber}).
+                </p>
+              )}
             </div>
           </div>
         </div>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'europe27-v46';
+const CACHE_NAME = 'europe27-v47';
 
 const STATIC_ASSETS = [
   '/',
@@ -26,42 +26,52 @@ function fetchWithBypass(request) {
   }
 }
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await Promise.allSettled(
-        STATIC_ASSETS.map((url) =>
-          fetchWithBypass(new Request(url, { cache: 'reload' }))
-            .then((res) => {
-              if (res && res.status === 200) {
-                return cache.put(url, res);
-              }
-            })
-            .catch((err) => {
-              console.warn('Skip cache asset:', url, err);
-            })
-        )
-      );
-    })
+    caches
+      .open(CACHE_NAME)
+      .then(async (cache) => {
+        await Promise.allSettled(
+          STATIC_ASSETS.map((url) =>
+            fetch(new Request(url, { cache: 'reload' }))
+              .then((res) => {
+                if (res && res.status === 200) {
+                  return cache.put(url, res);
+                }
+              })
+              .catch((err) => {
+                console.warn('Skip cache asset:', url, err);
+              })
+          )
+        );
+      })
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            console.log('Purged old cache:', key);
-            return caches.delete(key);
-          }
-          return Promise.resolve(false);
-        })
-      );
-    })
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.map((key) => {
+            if (key !== CACHE_NAME) {
+              console.log('Purged old cache:', key);
+              return caches.delete(key);
+            }
+            return Promise.resolve(false);
+          })
+        )
+      )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -87,48 +97,54 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML navigation: Network First, fallback to cached index.html
+  // HTML navigation: Network First (bypassing HTTP disk cache), fallback to cached index.html
   if (req.mode === 'navigate' || req.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
-      fetchWithBypass(req)
+      fetch(req.url, { cache: 'no-store' })
+        .catch(() => fetch(req))
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(req, clone);
+            });
           }
           return networkResponse;
         })
         .catch(() => {
-          return caches.match('/index.html') || caches.match('/');
+          return caches.open(CACHE_NAME).then((cache) =>
+            cache.match('/index.html').then((r) => r || cache.match('/'))
+          );
         })
     );
     return;
   }
 
-  // Assets: Cache First, fallback to Network
+  // Assets: Cache First within active CACHE_NAME, fallback to Network
   event.respondWith(
-    caches.match(req).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(req).then((cachedResponse) => {
+        if (cachedResponse) {
+          return cachedResponse;
+        }
 
-      return fetchWithBypass(req)
-        .then((networkResponse) => {
-          const contentType = networkResponse.headers.get('content-type') || '';
-          if (
-            networkResponse.status === 200 &&
-            !contentType.includes('text/html')
-          ) {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-          }
-          return networkResponse;
-        })
-        .catch((err) => {
-          console.warn('Fetch fallback failed:', req.url, err);
-          return new Response('Asset not available offline', { status: 503 });
-        });
-    })
+        return fetchWithBypass(req)
+          .then((networkResponse) => {
+            const contentType = networkResponse.headers.get('content-type') || '';
+            if (
+              networkResponse.status === 200 &&
+              !contentType.includes('text/html')
+            ) {
+              cache.put(req, networkResponse.clone());
+            }
+            return networkResponse;
+          })
+          .catch((err) => {
+            console.warn('Fetch fallback failed:', req.url, err);
+            return new Response('Asset not available offline', { status: 503 });
+          });
+      })
+    )
   );
 });
 
