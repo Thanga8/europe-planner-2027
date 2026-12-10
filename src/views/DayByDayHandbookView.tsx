@@ -144,8 +144,9 @@ export const DayByDayHandbookView: React.FC<DayByDayHandbookViewProps> = ({ onOp
   const [liveWeather, setLiveWeather] = useState<LiveWeatherReport | null>(null);
   const [isFetchingWeather, setIsFetchingWeather] = useState<boolean>(false);
 
-  // Pocket Expense states
+  // Pocket Expense & Vouchers modal states
   const [isPocketModalOpen, setIsPocketModalOpen] = useState<boolean>(false);
+  const [isVouchersModalOpen, setIsVouchersModalOpen] = useState<boolean>(false);
   const [pocketDesc, setPocketDesc] = useState<string>('');
   const [pocketAmount, setPocketAmount] = useState<string>('');
   const [pocketCurrency, setPocketCurrency] = useState<'EUR' | 'CHF' | 'INR'>('EUR');
@@ -865,47 +866,6 @@ export const DayByDayHandbookView: React.FC<DayByDayHandbookViewProps> = ({ onOp
             </p>
           </div>
         </div>
-
-        {/* Digital Vouchers Linked to This Day */}
-        {dayPasses.length > 0 && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs px-1">
-              <span className="font-black text-slate-900 uppercase tracking-wider text-xs flex items-center space-x-2">
-                <Ticket className="w-4 h-4 text-[#fa7a35]" />
-                <span>Digital Vouchers For Today ({dayPasses.length})</span>
-              </span>
-            </div>
-
-            <div className="space-y-3">
-              {dayPasses.map(pass => (
-                <div
-                  key={pass.id}
-                  onClick={() => onOpenPass(pass.id)}
-                  className="p-4 rounded-3xl glass-card hover:shadow-md cursor-pointer transition active:scale-98 flex items-center justify-between"
-                >
-                  <div className="flex items-center space-x-3.5">
-                    <div className="w-11 h-11 rounded-full pastel-sky border flex items-center justify-center shrink-0">
-                      {pass.type === 'boarding_pass' ? <Plane className="w-5 h-5" /> : pass.type === 'hotel_reservation' ? <Bed className="w-5 h-5" /> : <Ticket className="w-5 h-5" />}
-                    </div>
-
-                    <div>
-                      <h4 className="text-sm font-black text-slate-900">{pass.title}</h4>
-                      <p className="text-xs text-slate-500 mt-0.5">{pass.subtitle} • {pass.time}</p>
-                      <span className="text-[11px] font-mono text-[#fa7a35] font-black block mt-0.5">Ref: {pass.bookingReference}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center space-x-2">
-                    <span className="text-xs font-black uppercase px-3 py-1 rounded-full glass-pill text-slate-800">
-                      View
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-slate-400" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Move / Swap Day Modal */}
@@ -1266,32 +1226,119 @@ export const DayByDayHandbookView: React.FC<DayByDayHandbookViewProps> = ({ onOp
         </div>
       )}
 
-      {/* Floating Bubble Icon for Today's Pocket Expenses */}
-      <div className="fixed bottom-24 right-4 sm:right-6 z-30 flex flex-col items-end space-y-1.5">
-        {todayPocketTotalINR > 0 && (
-          <span className="px-2.5 py-0.5 rounded-full bg-white/95 border border-emerald-200 text-emerald-800 text-[10px] font-black shadow-sm pointer-events-none">
-            ₹{todayPocketTotalINR.toLocaleString('en-IN')}
-          </span>
-        )}
-        <button
-          type="button"
-          onClick={handleOpenPocketModal}
-          className="relative w-14 h-14 rounded-full bg-gradient-to-br from-[#34d399] to-[#059669] text-white shadow-[0_10px_28px_-4px_rgba(5,150,105,0.5)] ring-4 ring-[#EEF8FF]/90 flex items-center justify-center hover:scale-105 active:scale-95 transition"
-          title={`Day ${activeDay.dayNumber} Pocket Expenses`}
-          aria-label="Open Today's Pocket Expenses"
-        >
-          <Wallet className="w-6 h-6" />
-          {todayPocketExpenses.length > 0 ? (
+      {/* Stacked Floating Bubbles: Digital Vouchers + Today's Pocket Expenses */}
+      <div className="fixed bottom-24 right-4 sm:right-6 z-30 flex flex-col items-end space-y-3">
+        {dayPasses.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setIsVouchersModalOpen(true)}
+            className="relative w-14 h-14 rounded-full bg-gradient-to-br from-[#38bdf8] to-[#0284c7] text-white shadow-[0_10px_28px_-4px_rgba(2,132,199,0.5)] ring-4 ring-white/95 flex items-center justify-center hover:scale-105 active:scale-95 transition"
+            title={`Digital Vouchers For Day ${activeDay.dayNumber} (${dayPasses.length})`}
+            aria-label="Open Digital Vouchers For Today"
+          >
+            <Ticket className="w-6 h-6" />
             <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#fa7a35] text-white text-[10px] font-black flex items-center justify-center border-2 border-white shadow-xs">
-              {todayPocketExpenses.length}
+              {dayPasses.length}
             </span>
-          ) : (
-            <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#fa7a35] text-white flex items-center justify-center border-2 border-white shadow-xs">
-              <Plus className="w-3 h-3 stroke-[3]" />
+          </button>
+        )}
+
+        <div className="flex items-center space-x-2">
+          {todayPocketTotalINR > 0 && (
+            <span className="px-2.5 py-1 rounded-full bg-white/95 border border-emerald-200 text-emerald-800 text-[10px] font-black shadow-sm pointer-events-none">
+              ₹{todayPocketTotalINR.toLocaleString('en-IN')}
             </span>
           )}
-        </button>
+          <button
+            type="button"
+            onClick={handleOpenPocketModal}
+            className="relative w-14 h-14 rounded-full bg-gradient-to-br from-[#34d399] to-[#059669] text-white shadow-[0_10px_28px_-4px_rgba(5,150,105,0.5)] ring-4 ring-white/95 flex items-center justify-center hover:scale-105 active:scale-95 transition"
+            title={`Day ${activeDay.dayNumber} Pocket Expenses`}
+            aria-label="Open Today's Pocket Expenses"
+          >
+            <Wallet className="w-6 h-6" />
+            {todayPocketExpenses.length > 0 ? (
+              <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#fa7a35] text-white text-[10px] font-black flex items-center justify-center border-2 border-white shadow-xs">
+                {todayPocketExpenses.length}
+              </span>
+            ) : (
+              <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#fa7a35] text-white flex items-center justify-center border-2 border-white shadow-xs">
+                <Plus className="w-3 h-3 stroke-[3]" />
+              </span>
+            )}
+          </button>
+        </div>
       </div>
+
+      {/* Digital Vouchers Modal Sheet */}
+      {isVouchersModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 sm:p-5 animate-in fade-in">
+          <div className="glass-card-elevated rounded-[2.2rem] w-full max-w-md max-h-[88vh] overflow-y-auto p-6 sm:p-7 text-slate-900 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div className="flex items-center space-x-2">
+                <div className="p-2 rounded-full pastel-sky border">
+                  <Ticket className="w-5 h-5 text-sky-700" />
+                </div>
+                <div>
+                  <span className="text-[10px] text-sky-700 font-black uppercase tracking-wider block">
+                    Day {activeDay.dayNumber} Travel Passes
+                  </span>
+                  <h3 className="text-base sm:text-lg font-black text-slate-900">
+                    Digital Vouchers ({dayPasses.length})
+                  </h3>
+                </div>
+              </div>
+              <button
+                onClick={() => setIsVouchersModalOpen(false)}
+                className="p-2 rounded-full text-slate-500 hover:text-slate-900 bg-slate-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {dayPasses.map(pass => (
+                <div
+                  key={pass.id}
+                  onClick={() => {
+                    setIsVouchersModalOpen(false);
+                    onOpenPass(pass.id);
+                  }}
+                  className="p-4 rounded-2xl glass-subcard hover:bg-slate-100/80 cursor-pointer transition active:scale-98 flex items-center justify-between gap-2"
+                >
+                  <div className="flex items-center space-x-3 min-w-0">
+                    <div className="w-10 h-10 rounded-full pastel-sky border flex items-center justify-center shrink-0">
+                      {pass.type === 'boarding_pass' ? (
+                        <Plane className="w-5 h-5 text-sky-700" />
+                      ) : pass.type === 'hotel_reservation' ? (
+                        <Bed className="w-5 h-5 text-sky-700" />
+                      ) : (
+                        <Ticket className="w-5 h-5 text-sky-700" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-black text-slate-900 truncate">{pass.title}</h4>
+                      <p className="text-xs text-slate-500 truncate mt-0.5">
+                        {pass.subtitle} • {pass.time}
+                      </p>
+                      <span className="text-[11px] font-mono text-[#fa7a35] font-black block mt-0.5">
+                        Ref: {pass.bookingReference}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center space-x-1.5 shrink-0">
+                    <span className="text-[11px] font-black uppercase px-3 py-1 rounded-full glass-pill-active">
+                      View
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-slate-400" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Pocket Expense Logging & Today's Log Modal */}
       {isPocketModalOpen && (
