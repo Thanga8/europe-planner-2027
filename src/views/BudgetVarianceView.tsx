@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   TrendingDown, 
   TrendingUp, 
@@ -19,11 +19,18 @@ import {
   Clock,
   Layers,
   Users,
-  RefreshCw
+  RefreshCw,
+  Scissors,
+  ExternalLink,
+  MoreVertical,
+  Sparkles,
+  CheckSquare,
+  Square
 } from 'lucide-react';
 import { useTrip } from '../context/TripContext';
 import { TripBookingItem, BookingCategory, BookingStatus } from '../types';
 import { ManageStaysModal } from '../components/ManageStaysModal';
+import { stripStayNightSuffix } from '../utils/stayUtils';
 import { PastelHeroBanner } from '../components/PastelHeroBanner';
 
 export const BudgetVarianceView: React.FC = () => {
@@ -31,6 +38,9 @@ export const BudgetVarianceView: React.FC = () => {
     bookings, 
     updateBooking, 
     addBooking, 
+    deleteBooking,
+    combineStays,
+    splitStay,
     updateHotelDetails,
     totalPlannedINR, 
     totalBookedINR, 
@@ -50,7 +60,195 @@ export const BudgetVarianceView: React.FC = () => {
   const [editingItem, setEditingItem] = useState<TripBookingItem | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
   const [isManageStaysOpen, setIsManageStaysOpen] = useState<boolean>(false);
+  const [preselectedStayId, setPreselectedStayId] = useState<string | null>(null);
+  const [actionMenuItem, setActionMenuItem] = useState<TripBookingItem | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [selectedStayIds, setSelectedStayIds] = useState<string[]>([]);
+  const [mergedStayTitle, setMergedStayTitle] = useState<string>('');
+  const [confirmDockDelete, setConfirmDockDelete] = useState<boolean>(false);
+  const [pressingItemId, setPressingItemId] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [formData, setFormData] = useState<Partial<TripBookingItem>>({});
+
+  const longPressTimerRef = useRef<number | null>(null);
+  const pressOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
+  const suppressClickTimerRef = useRef<number | null>(null);
+  const suppressNextClickRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    return () => {
+      if (longPressTimerRef.current !== null) {
+        window.clearTimeout(longPressTimerRef.current);
+      }
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+      if (suppressClickTimerRef.current !== null) {
+        window.clearTimeout(suppressClickTimerRef.current);
+      }
+    };
+  }, []);
+
+  const markSuppressNextClick = () => {
+    suppressNextClickRef.current = true;
+    if (suppressClickTimerRef.current !== null) {
+      window.clearTimeout(suppressClickTimerRef.current);
+    }
+    suppressClickTimerRef.current = window.setTimeout(() => {
+      suppressNextClickRef.current = false;
+      suppressClickTimerRef.current = null;
+    }, 450);
+  };
+
+  const showNotice = (msg: string) => {
+    setActionNotice(msg);
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
+    noticeTimerRef.current = window.setTimeout(() => {
+      setActionNotice(null);
+    }, 3200);
+  };
+
+  const clearLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    pressOriginRef.current = null;
+    setPressingItemId(null);
+  };
+
+  const clearStaySelection = () => {
+    setSelectedStayIds([]);
+    setMergedStayTitle('');
+    setConfirmDockDelete(false);
+  };
+
+  const toggleStaySelection = (item: TripBookingItem) => {
+    if (item.category !== 'stay') return;
+    setConfirmDockDelete(false);
+    setSelectedStayIds(prev => {
+      const exists = prev.includes(item.id);
+      const next = exists ? prev.filter(id => id !== item.id) : [...prev, item.id];
+      if (next.length === 0) {
+        setMergedStayTitle('');
+      } else if (!exists && prev.length === 0) {
+        setMergedStayTitle(stripStayNightSuffix(item.title));
+      } else if (exists && prev[0] === item.id && next.length > 0) {
+        const nextFirst = bookings.find(b => b.id === next[0]);
+        if (nextFirst) {
+          setMergedStayTitle(stripStayNightSuffix(nextFirst.title));
+        }
+      }
+      return next;
+    });
+  };
+
+  const openActionMenu = (item: TripBookingItem) => {
+    if (item.category === 'stay') {
+      setActionMenuItem(null);
+      setConfirmDeleteId(null);
+      setConfirmDockDelete(false);
+      setSelectedStayIds([item.id]);
+      setMergedStayTitle(stripStayNightSuffix(item.title));
+    } else {
+      clearStaySelection();
+      setConfirmDeleteId(null);
+      setActionMenuItem(item);
+    }
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate(12);
+      } catch {
+        // Ignore vibration errors on unsupported devices
+      }
+    }
+  };
+
+  const handleCardPointerDown = (e: React.PointerEvent<HTMLDivElement>, item: TripBookingItem) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, a, input, select')) return;
+
+    clearLongPress();
+    pressOriginRef.current = { x: e.clientX, y: e.clientY };
+    setPressingItemId(item.id);
+
+    longPressTimerRef.current = window.setTimeout(() => {
+      longPressTimerRef.current = null;
+      pressOriginRef.current = null;
+      markSuppressNextClick();
+      setPressingItemId(null);
+      openActionMenu(item);
+    }, 450);
+  };
+
+  const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pressOriginRef.current || longPressTimerRef.current === null) return;
+    const dx = e.clientX - pressOriginRef.current.x;
+    const dy = e.clientY - pressOriginRef.current.y;
+    if (Math.hypot(dx, dy) > 10) {
+      clearLongPress();
+    }
+  };
+
+  const handleCardContextMenu = (e: React.MouseEvent<HTMLDivElement>, item: TripBookingItem) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, a, input, select')) return;
+    e.preventDefault();
+    markSuppressNextClick();
+    clearLongPress();
+    openActionMenu(item);
+  };
+
+  const handleCardClick = (e: React.MouseEvent<HTMLDivElement>, item: TripBookingItem) => {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, a, input, select')) return;
+
+    if (selectedStayIds.length > 0) {
+      if (item.category === 'stay') {
+        toggleStaySelection(item);
+      } else {
+        showNotice('Tap another hotel stay to merge, or tap × to exit selection.');
+      }
+    }
+  };
+
+  const handleQuickStatusChange = (item: TripBookingItem, nextStatus: BookingStatus) => {
+    const isStatusNotBooked = nextStatus === 'not_booked';
+    const isRef = isStatusNotBooked ? false : item.isRefundable;
+    const deadline = isRef ? item.cancellationDeadline : null;
+    const policy = isStatusNotBooked
+      ? 'Not booked yet'
+      : isRef
+      ? item.refundPolicy && item.refundPolicy !== 'Not booked yet'
+        ? item.refundPolicy
+        : deadline
+        ? `Free cancellation until ${new Date(deadline).toLocaleDateString('en-GB')}`
+        : 'Free cancellation'
+      : item.refundPolicy && item.refundPolicy !== 'Not booked yet'
+      ? item.refundPolicy
+      : 'Non-refundable booking';
+
+    const updated: TripBookingItem = {
+      ...item,
+      bookingStatus: nextStatus,
+      isRefundable: isRef,
+      cancellationDeadline: deadline,
+      refundPolicy: policy,
+      cancellationFeeINR: isRef ? 0 : (item.bookedCostINR ?? item.plannedCostINR),
+    };
+
+    updateBooking(updated);
+    setActionMenuItem(prev => (prev && prev.id === updated.id ? updated : prev));
+    showNotice(`Updated status to ${nextStatus.replace('_', ' ')}`);
+  };
 
   const categories = [
     { id: 'all', label: 'All Items', icon: ReceiptIndianRupee },
@@ -199,8 +397,30 @@ export const BudgetVarianceView: React.FC = () => {
   const reservedCount = bookings.filter(b => b.bookingStatus === 'reserved').length;
   const pendingCount = bookings.filter(b => b.bookingStatus === 'not_booked').length;
 
+  const isStaySelectionMode = selectedStayIds.length > 0;
+  const selectedStayItems = bookings.filter(
+    b => b.category === 'stay' && selectedStayIds.includes(b.id)
+  );
+  const singleSelectedStay = selectedStayItems.length === 1 ? selectedStayItems[0] : null;
+  const selectedTotalNights = selectedStayItems.reduce((sum, b) => sum + (b.nightsCount || 1), 0);
+  const selectedTotalPlannedINR = selectedStayItems.reduce((sum, b) => sum + b.plannedCostINR, 0);
+  const selectedHasBooked = selectedStayItems.some(b => b.bookedCostINR !== null);
+  const selectedTotalBookedINR = selectedHasBooked
+    ? selectedStayItems.reduce((sum, b) => sum + (b.bookedCostINR ?? b.plannedCostINR), 0)
+    : null;
+  const visibleStayCount = displayedBookings.filter(b => b.category === 'stay').length;
+  const totalStayCount = bookings.filter(b => b.category === 'stay' && (!showBookedOnly || isItemBooked(b))).length;
+
+  const handleMergeSelectedStays = () => {
+    if (selectedStayIds.length < 2) return;
+    const count = selectedStayIds.length;
+    combineStays(selectedStayIds, mergedStayTitle.trim() || undefined);
+    clearStaySelection();
+    showNotice(`Merged ${count} stays into 1 consolidated stay!`);
+  };
+
   return (
-    <div className="pb-32 px-5 sm:px-6 max-w-xl mx-auto">
+    <div className={`${isStaySelectionMode ? 'pb-60' : 'pb-32'} px-5 sm:px-6 max-w-xl mx-auto transition-all`}>
       {/* Scroll-to-Vanish Scenic Flat-Vector Banner */}
       <PastelHeroBanner scene="village" imageSrc="/budget-hero.jpg" lipClassName="bg-[#F4FCEB]" />
 
@@ -339,7 +559,10 @@ export const BudgetVarianceView: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => setIsManageStaysOpen(true)}
+            onClick={() => {
+              setPreselectedStayId(null);
+              setIsManageStaysOpen(true);
+            }}
             className="px-3.5 py-2 rounded-full glass-pill-active font-black text-xs shrink-0 active:scale-95 transition flex items-center space-x-1"
             title="Combine multi-night stays or split stays"
           >
@@ -440,21 +663,37 @@ export const BudgetVarianceView: React.FC = () => {
         </div>
 
         {/* Action Header */}
-        <div className="flex items-center justify-between text-xs px-1">
-          <span className="text-slate-500 font-extrabold text-xs">
-            Showing {displayedBookings.length} of {filteredBookings.length} {showBookedOnly ? 'booked ' : ''}items
-          </span>
-          <button
-            onClick={() => {
-              setFormData({});
-              setIsAddModalOpen(true);
-            }}
-            className="flex items-center space-x-1.5 px-3.5 py-2 rounded-full glass-pill-active font-bold active:scale-95 transition"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Item</span>
-          </button>
+        <div className="space-y-1.5 px-1">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-slate-500 font-extrabold text-xs">
+              Showing {displayedBookings.length} of {filteredBookings.length} {showBookedOnly ? 'booked ' : ''}items
+            </span>
+            <button
+              onClick={() => {
+                setFormData({});
+                setIsAddModalOpen(true);
+              }}
+              className="flex items-center space-x-1.5 px-3.5 py-2 rounded-full glass-pill-active font-bold active:scale-95 transition"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Item</span>
+            </button>
+          </div>
+          {displayedBookings.length > 0 && (
+            <p className="text-[11px] text-slate-400 font-semibold">
+              {isStaySelectionMode
+                ? 'Tap another hotel stay card to select & merge them together'
+                : 'Tip: Long-tap any stay to edit or tap another hotel to merge'}
+            </p>
+          )}
         </div>
+
+        {actionNotice && (
+          <div className="p-3 rounded-2xl pastel-mint border text-emerald-900 text-xs font-bold flex items-center space-x-2 animate-in fade-in">
+            <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{actionNotice}</span>
+          </div>
+        )}
 
         {/* Minimal Photo-Free Expense List */}
         <div className="space-y-3.5">
@@ -464,11 +703,32 @@ export const BudgetVarianceView: React.FC = () => {
             const isSavings = variance !== null && variance <= 0;
             const CatIcon = item.category === 'stay' ? Bed : item.category === 'flight' ? Plane : item.category === 'food' ? Utensils : Ticket;
             const iconPastel = item.category === 'stay' ? 'pastel-peach' : item.category === 'flight' ? 'pastel-sky' : item.category === 'train' ? 'pastel-mint' : 'pastel-butter';
+            const isPressing = pressingItemId === item.id;
+            const isStaySelected = selectedStayIds.includes(item.id);
+            const isSelectableStay = isStaySelectionMode && item.category === 'stay';
 
             return (
               <div
                 key={item.id}
-                className="p-5 rounded-3xl glass-card hover:shadow-md transition space-y-3.5"
+                onPointerDown={e => handleCardPointerDown(e, item)}
+                onPointerMove={handleCardPointerMove}
+                onPointerUp={clearLongPress}
+                onPointerCancel={clearLongPress}
+                onPointerLeave={clearLongPress}
+                onContextMenu={e => handleCardContextMenu(e, item)}
+                onClick={e => handleCardClick(e, item)}
+                style={{ WebkitTouchCallout: 'none' }}
+                className={`p-5 rounded-3xl glass-card transition space-y-3.5 select-none ${
+                  isStaySelected
+                    ? 'ring-2 ring-[#fa7a35] bg-[#fff7ed]/60 shadow-md cursor-pointer'
+                    : isSelectableStay
+                    ? 'ring-1 ring-sky-300 hover:ring-[#fa7a35] cursor-pointer'
+                    : isStaySelectionMode
+                    ? 'opacity-45'
+                    : isPressing
+                    ? 'scale-[0.985] ring-2 ring-[#fa7a35]/40'
+                    : 'hover:shadow-md'
+                }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start space-x-3 min-w-0">
@@ -502,13 +762,41 @@ export const BudgetVarianceView: React.FC = () => {
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => handleStartEdit(item)}
-                    className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition shrink-0"
-                    title="Edit Booked Price"
-                  >
-                    <Edit3 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center space-x-1.5 shrink-0">
+                    {isSelectableStay ? (
+                      <button
+                        type="button"
+                        onClick={() => toggleStaySelection(item)}
+                        className="p-2 rounded-full bg-white border border-slate-200 active:scale-95 transition"
+                        title={isStaySelected ? 'Deselect stay' : 'Select stay to merge'}
+                      >
+                        {isStaySelected ? (
+                          <CheckSquare className="w-5 h-5 text-[#fa7a35]" />
+                        ) : (
+                          <Square className="w-5 h-5 text-slate-400" />
+                        )}
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleStartEdit(item)}
+                          className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition"
+                          title="Edit Booked Price"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openActionMenu(item)}
+                          className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 active:scale-95 transition"
+                          title="More options (or long-tap card)"
+                        >
+                          <MoreVertical className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 {/* Price & Variance Pills */}
@@ -914,11 +1202,435 @@ export const BudgetVarianceView: React.FC = () => {
         </div>
       )}
 
+      {/* Floating Non-Blocking Stay Selection & Merge Dock */}
+      {isStaySelectionMode && (
+        <div className="fixed bottom-[5.1rem] left-3 right-3 z-40 max-w-xl mx-auto animate-in slide-in-from-bottom-4">
+          <div className="glass-card-elevated rounded-3xl p-4 sm:p-5 text-slate-900 shadow-2xl border-2 border-[#fa7a35]/35 space-y-3">
+            {/* Header */}
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#fff7ed] text-[#c2410c] border border-[#fdba74]">
+                    {selectedStayItems.length} {selectedStayItems.length === 1 ? 'Stay' : 'Stays'} Selected • {selectedTotalNights} {selectedTotalNights === 1 ? 'Night' : 'Nights'}
+                  </span>
+                  {visibleStayCount < totalStayCount && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory('stay');
+                        setShowAllItems(true);
+                      }}
+                      className="text-[10px] font-black text-sky-700 bg-sky-50 hover:bg-sky-100 px-2 py-0.5 rounded-full border border-sky-200 transition"
+                    >
+                      Show all {totalStayCount} stays
+                    </button>
+                  )}
+                </div>
+                <p className="text-xs font-bold text-slate-700 mt-1 truncate">
+                  {singleSelectedStay
+                    ? `${singleSelectedStay.title} — tap another hotel to merge`
+                    : `Plan ₹${selectedTotalPlannedINR.toLocaleString('en-IN')} • Booked ${
+                        selectedTotalBookedINR !== null
+                          ? `₹${selectedTotalBookedINR.toLocaleString('en-IN')}`
+                          : 'Pending'
+                      }`}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={clearStaySelection}
+                className="p-1.5 rounded-full text-slate-500 hover:text-slate-900 bg-slate-100 shrink-0"
+                title="Cancel selection"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {selectedStayItems.length >= 2 ? (
+              /* 2+ Stays Selected: Merge Dock */
+              <div className="space-y-2.5">
+                <input
+                  type="text"
+                  value={mergedStayTitle}
+                  onChange={e => setMergedStayTitle(e.target.value)}
+                  placeholder="Combined hotel name..."
+                  className="w-full glass-input rounded-xl px-3 py-2 text-xs font-bold"
+                />
+                <div className="flex items-center space-x-2">
+                  <button
+                    type="button"
+                    onClick={handleMergeSelectedStays}
+                    className="flex-1 py-2.5 px-4 rounded-full glass-pill-active font-black text-xs flex items-center justify-center space-x-1.5 active:scale-95 transition"
+                  >
+                    <Layers className="w-4 h-4" />
+                    <span>Merge {selectedStayItems.length} Stays ({selectedTotalNights} Nights)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const firstId = selectedStayIds[0] || null;
+                      clearStaySelection();
+                      setPreselectedStayId(firstId);
+                      setIsManageStaysOpen(true);
+                    }}
+                    className="px-3.5 py-2.5 rounded-full glass-pill font-bold text-xs shrink-0"
+                    title="Open full Combine & Split Stays modal"
+                  >
+                    All Stays
+                  </button>
+                </div>
+              </div>
+            ) : singleSelectedStay ? (
+              /* 1 Stay Selected: Quick Options while keeping list tappable */
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-4 gap-1.5">
+                  {(
+                    [
+                      { id: 'not_booked', label: 'Pending' },
+                      { id: 'reserved', label: 'Reserved' },
+                      { id: 'confirmed', label: 'Confirmed' },
+                      { id: 'cancelled', label: 'Cancelled' },
+                    ] as const
+                  ).map(statusOpt => {
+                    const isActive = singleSelectedStay.bookingStatus === statusOpt.id;
+                    return (
+                      <button
+                        key={statusOpt.id}
+                        type="button"
+                        onClick={() => handleQuickStatusChange(singleSelectedStay, statusOpt.id)}
+                        className={`py-1.5 px-1 rounded-xl text-[11px] font-extrabold transition active:scale-95 ${
+                          isActive
+                            ? 'glass-pill-active'
+                            : 'glass-pill text-slate-700 hover:text-slate-900'
+                        }`}
+                      >
+                        {statusOpt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = singleSelectedStay;
+                      clearStaySelection();
+                      handleStartEdit(target);
+                    }}
+                    className="px-3 py-2 rounded-full glass-pill font-black text-xs flex items-center space-x-1.5 active:scale-95 transition"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Edit</span>
+                  </button>
+
+                  {((singleSelectedStay.nightsCount && singleSelectedStay.nightsCount > 1) ||
+                    (singleSelectedStay.mergedItemIds && singleSelectedStay.mergedItemIds.length > 1)) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const title = singleSelectedStay.title;
+                        splitStay(singleSelectedStay.id);
+                        clearStaySelection();
+                        showNotice(`Split "${title}" back into individual nights.`);
+                      }}
+                      className="px-3 py-2 rounded-full pastel-peach border font-black text-xs flex items-center space-x-1.5 active:scale-95 transition"
+                    >
+                      <Scissors className="w-3.5 h-3.5" />
+                      <span>Split Nights</span>
+                    </button>
+                  )}
+
+                  {singleSelectedStay.bookingUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const url = singleSelectedStay.bookingUrl;
+                        clearStaySelection();
+                        window.open(url, '_blank', 'noopener,noreferrer');
+                      }}
+                      className="px-3 py-2 rounded-full glass-pill font-bold text-xs flex items-center space-x-1 active:scale-95 transition"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Link</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (confirmDockDelete) {
+                        const title = singleSelectedStay.title;
+                        deleteBooking(singleSelectedStay.id);
+                        clearStaySelection();
+                        showNotice(`Deleted "${title}" from budget.`);
+                      } else {
+                        setConfirmDockDelete(true);
+                      }
+                    }}
+                    className={`px-3 py-2 rounded-full font-bold text-xs flex items-center space-x-1 active:scale-95 transition ml-auto ${
+                      confirmDockDelete
+                        ? 'bg-rose-600 text-white'
+                        : 'bg-rose-50 text-rose-700 border border-rose-200'
+                    }`}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{confirmDockDelete ? 'Confirm Delete' : 'Delete'}</span>
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      )}
+
+      {/* Long-Tap Quick Options Action Sheet (Non-stay items) */}
+      {actionMenuItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-xs p-0 sm:p-5 animate-in fade-in"
+          onClick={() => {
+            setActionMenuItem(null);
+            setConfirmDeleteId(null);
+          }}
+        >
+          <div
+            className="glass-card-elevated rounded-t-[2rem] sm:rounded-[2.2rem] w-full max-w-md p-6 pb-8 sm:pb-6 text-slate-900 shadow-2xl space-y-4 animate-in slide-in-from-bottom-4"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto sm:hidden" />
+
+            {/* Item Header */}
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+              <div className="min-w-0">
+                <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                    Day {actionMenuItem.dayNumber} • {actionMenuItem.date}
+                  </span>
+                  <span className={`text-[10px] font-black px-2 py-0.5 rounded-full capitalize border ${
+                    actionMenuItem.bookingStatus === 'confirmed'
+                      ? 'pastel-mint'
+                      : actionMenuItem.bookingStatus === 'reserved'
+                      ? 'pastel-sky'
+                      : actionMenuItem.bookingStatus === 'cancelled'
+                      ? 'bg-slate-100 text-slate-600 border-slate-200'
+                      : 'pastel-butter'
+                  }`}>
+                    {actionMenuItem.bookingStatus.replace('_', ' ')}
+                  </span>
+                </div>
+                <h3 className="text-base font-black text-slate-900 mt-1 leading-snug">
+                  {actionMenuItem.title}
+                </h3>
+                <p className="text-xs text-slate-500 font-medium truncate">
+                  {actionMenuItem.location}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setActionMenuItem(null);
+                  setConfirmDeleteId(null);
+                }}
+                className="p-2 rounded-full text-slate-500 hover:text-slate-900 bg-slate-100 shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Quick Status Switcher */}
+            <div className="space-y-1.5">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                Quick Booking Status
+              </span>
+              <div className="grid grid-cols-4 gap-1.5">
+                {(
+                  [
+                    { id: 'not_booked', label: 'Pending' },
+                    { id: 'reserved', label: 'Reserved' },
+                    { id: 'confirmed', label: 'Confirmed' },
+                    { id: 'cancelled', label: 'Cancelled' },
+                  ] as const
+                ).map(statusOpt => {
+                  const isActive = actionMenuItem.bookingStatus === statusOpt.id;
+                  return (
+                    <button
+                      key={statusOpt.id}
+                      type="button"
+                      onClick={() => handleQuickStatusChange(actionMenuItem, statusOpt.id)}
+                      className={`py-2 px-1.5 rounded-2xl text-[11px] font-extrabold transition active:scale-95 ${
+                        isActive
+                          ? 'glass-pill-active'
+                          : 'glass-pill text-slate-700 hover:text-slate-900'
+                      }`}
+                    >
+                      {statusOpt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Action List */}
+            <div className="space-y-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const itemToEdit = actionMenuItem;
+                  setActionMenuItem(null);
+                  handleStartEdit(itemToEdit);
+                }}
+                className="w-full p-3.5 rounded-2xl glass-subcard hover:bg-slate-100 flex items-center justify-between text-left transition active:scale-[0.99]"
+              >
+                <div className="flex items-center space-x-3">
+                  <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700">
+                    <Edit3 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-black text-slate-900 block">Edit Booking &amp; Price</span>
+                    <span className="text-[11px] text-slate-500 font-medium block">
+                      Update amount, currency, hotel address &amp; cancellation
+                    </span>
+                  </div>
+                </div>
+              </button>
+
+              {actionMenuItem.category === 'stay' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const stayId = actionMenuItem.id;
+                      setActionMenuItem(null);
+                      setPreselectedStayId(stayId);
+                      setIsManageStaysOpen(true);
+                    }}
+                    className="w-full p-3.5 rounded-2xl pastel-sky border flex items-center justify-between text-left transition active:scale-[0.99]"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div className="w-9 h-9 rounded-xl bg-white/80 border border-sky-200 flex items-center justify-center text-sky-700">
+                        <Layers className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <span className="text-xs font-black text-sky-950 block">Merge with Other Nights</span>
+                        <span className="text-[11px] text-sky-900/75 font-semibold block">
+                          Combine multiple nights into 1 consolidated stay
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+
+                  {((actionMenuItem.nightsCount && actionMenuItem.nightsCount > 1) ||
+                    (actionMenuItem.mergedItemIds && actionMenuItem.mergedItemIds.length > 1)) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const title = actionMenuItem.title;
+                        splitStay(actionMenuItem.id);
+                        setActionMenuItem(null);
+                        showNotice(`Split "${title}" back into individual nights.`);
+                      }}
+                      className="w-full p-3.5 rounded-2xl pastel-peach border flex items-center justify-between text-left transition active:scale-[0.99]"
+                    >
+                      <div className="flex items-center space-x-3">
+                        <div className="w-9 h-9 rounded-xl bg-white/80 border border-rose-200 flex items-center justify-center text-rose-700">
+                          <Scissors className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <span className="text-xs font-black text-rose-950 block">Split into Individual Nights</span>
+                          <span className="text-[11px] text-rose-900/75 font-semibold block">
+                            Restore separate nightly stays and amounts
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  )}
+                </>
+              )}
+
+              {actionMenuItem.bookingUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url = actionMenuItem.bookingUrl;
+                    setActionMenuItem(null);
+                    window.open(url, '_blank', 'noopener,noreferrer');
+                  }}
+                  className="w-full p-3.5 rounded-2xl glass-subcard hover:bg-slate-100 flex items-center justify-between text-left transition active:scale-[0.99]"
+                >
+                  <div className="flex items-center space-x-3">
+                    <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700">
+                      <ExternalLink className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <span className="text-xs font-black text-slate-900 block">Open Booking Link</span>
+                      <span className="text-[11px] text-slate-500 font-medium block truncate max-w-[230px]">
+                        {actionMenuItem.provider || actionMenuItem.bookingUrl}
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (confirmDeleteId === actionMenuItem.id) {
+                    const title = actionMenuItem.title;
+                    deleteBooking(actionMenuItem.id);
+                    setActionMenuItem(null);
+                    setConfirmDeleteId(null);
+                    showNotice(`Deleted "${title}" from budget.`);
+                  } else {
+                    setConfirmDeleteId(actionMenuItem.id);
+                  }
+                }}
+                className={`w-full p-3.5 rounded-2xl border flex items-center justify-between text-left transition active:scale-[0.99] ${
+                  confirmDeleteId === actionMenuItem.id
+                    ? 'bg-rose-600 border-rose-600 text-white'
+                    : 'bg-rose-50/70 hover:bg-rose-100/80 border-rose-200 text-rose-800'
+                }`}
+              >
+                <div className="flex items-center space-x-3">
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                    confirmDeleteId === actionMenuItem.id
+                      ? 'bg-rose-500 text-white'
+                      : 'bg-white border border-rose-200 text-rose-600'
+                  }`}>
+                    <Trash2 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-black block">
+                      {confirmDeleteId === actionMenuItem.id ? 'Tap Again to Confirm Delete' : 'Delete Budget Item'}
+                    </span>
+                    <span className={`text-[11px] font-medium block ${
+                      confirmDeleteId === actionMenuItem.id ? 'text-rose-100' : 'text-rose-700/80'
+                    }`}>
+                      {confirmDeleteId === actionMenuItem.id
+                        ? 'This removes the item from your trip budget'
+                        : 'Remove this item from your budget list'}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Multi-Select Combine & Split Stays Modal */}
-      <ManageStaysModal
-        isOpen={isManageStaysOpen}
-        onClose={() => setIsManageStaysOpen(false)}
-      />
+      {isManageStaysOpen && (
+        <ManageStaysModal
+          key={preselectedStayId || 'all-stays'}
+          isOpen={isManageStaysOpen}
+          initialSelectedId={preselectedStayId}
+          onClose={() => {
+            setIsManageStaysOpen(false);
+            setPreselectedStayId(null);
+          }}
+        />
+      )}
     </div>
   );
 };

@@ -16,19 +16,35 @@ import {
 } from 'lucide-react';
 import { useTrip } from '../context/TripContext';
 import { TripBookingItem } from '../types';
+import { stripStayNightSuffix } from '../utils/stayUtils';
 
 interface ManageStaysModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialSelectedId?: string | null;
 }
 
-export const ManageStaysModal: React.FC<ManageStaysModalProps> = ({ isOpen, onClose }) => {
+export const ManageStaysModal: React.FC<ManageStaysModalProps> = ({
+  isOpen,
+  onClose,
+  initialSelectedId = null,
+}) => {
   const { bookings, combineStays, splitStay, updateHotelDetails } = useTrip();
 
+  const initialStay = initialSelectedId
+    ? bookings.find(b => b.id === initialSelectedId && b.category === 'stay')
+    : undefined;
+
   // Selected stay IDs for combining
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [mergedHotelName, setMergedHotelName] = useState<string>('');
-  const [mergedLocation, setMergedLocation] = useState<string>('');
+  const [selectedIds, setSelectedIds] = useState<string[]>(() =>
+    initialStay ? [initialStay.id] : []
+  );
+  const [mergedHotelName, setMergedHotelName] = useState<string>(() =>
+    initialStay ? stripStayNightSuffix(initialStay.title) : ''
+  );
+  const [mergedLocation, setMergedLocation] = useState<string>(() =>
+    initialStay ? initialStay.location : ''
+  );
   const [notice, setNotice] = useState<string | null>(null);
 
   // Quick Inline Edit for a specific stay's hotel name/location
@@ -61,8 +77,7 @@ export const ManageStaysModal: React.FC<ManageStaysModalProps> = ({ isOpen, onCl
       if (next.length > 0) {
         const first = stayItems.find(b => b.id === next[0]);
         if (first) {
-          const cleanName = first.title.replace(/\s*\((?:Night\s*\d+|2\s*Nights|3\s*Nights|\d+\s*Nights)[^)]*\)/i, '').trim();
-          setMergedHotelName(cleanName);
+          setMergedHotelName(stripStayNightSuffix(first.title));
           setMergedLocation(first.location);
         }
       } else {
@@ -92,8 +107,7 @@ export const ManageStaysModal: React.FC<ManageStaysModalProps> = ({ isOpen, onCl
 
   const handleStartEdit = (item: TripBookingItem) => {
     setEditingStayId(item.id);
-    const cleanName = item.title.replace(/\s*\((?:Night\s*\d+|2\s*Nights|3\s*Nights|\d+\s*Nights)[^)]*\)/i, '').trim();
-    setEditTitle(cleanName);
+    setEditTitle(stripStayNightSuffix(item.title));
     setEditLocation(item.location);
   };
 
@@ -363,8 +377,8 @@ export const ManageStaysModal: React.FC<ManageStaysModalProps> = ({ isOpen, onCl
             </button>
           </div>
         ) : selectedIds.length === 1 ? (
-          <div className="mt-3 pt-3 border-t border-slate-100 text-center text-xs text-slate-500 font-semibold">
-            Select at least 1 more night to combine them together.
+          <div className="mt-3 pt-3 border-t border-slate-100 text-center text-xs text-slate-600 font-semibold">
+            1 stay selected — tap at least 1 more night above to combine them together.
           </div>
         ) : null}
       </div>
