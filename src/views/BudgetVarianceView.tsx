@@ -8,6 +8,7 @@ import {
   ReceiptIndianRupee, 
   Bed, 
   Plane, 
+  Train,
   Ticket, 
   Utensils, 
   FileCheck2,
@@ -32,6 +33,49 @@ import { TripBookingItem, BookingCategory, BookingStatus } from '../types';
 import { ManageStaysModal } from '../components/ManageStaysModal';
 import { stripStayNightSuffix } from '../utils/stayUtils';
 import { PastelHeroBanner } from '../components/PastelHeroBanner';
+
+const BOOKING_CATEGORY_OPTIONS: {
+  id: BookingCategory;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: 'stay', label: 'Stay', icon: Bed },
+  { id: 'flight', label: 'Flight', icon: Plane },
+  { id: 'train', label: 'Train', icon: Train },
+  { id: 'activity', label: 'Activity', icon: Ticket },
+  { id: 'food', label: 'Food', icon: Utensils },
+  { id: 'visa', label: 'Visa', icon: FileCheck2 },
+];
+
+const CategoryPicker: React.FC<{
+  value: BookingCategory;
+  onChange: (category: BookingCategory) => void;
+}> = ({ value, onChange }) => (
+  <div>
+    <label className="text-slate-700 block mb-1.5 font-bold">Category</label>
+    <div className="grid grid-cols-3 gap-2">
+      {BOOKING_CATEGORY_OPTIONS.map(opt => {
+        const Icon = opt.icon;
+        const isSelected = value === opt.id;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            onClick={() => onChange(opt.id)}
+            className={`py-2.5 px-2.5 rounded-2xl text-xs font-extrabold flex items-center justify-center space-x-1.5 transition active:scale-95 ${
+              isSelected
+                ? 'glass-pill-active'
+                : 'glass-pill text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            <Icon className="w-3.5 h-3.5 shrink-0" />
+            <span>{opt.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  </div>
+);
 
 export const BudgetVarianceView: React.FC = () => {
   const { 
@@ -328,9 +372,11 @@ export const BudgetVarianceView: React.FC = () => {
           : 'Non-refundable booking')
     );
 
+    const finalCategory = (formData.category as BookingCategory) || editingItem.category;
     const updated: TripBookingItem = {
       ...editingItem,
       ...formData,
+      category: finalCategory,
       bookingStatus: finalStatus,
       bookedCostINR: bookedINR,
       bookedCostOriginal: bookedOrig,
@@ -341,7 +387,7 @@ export const BudgetVarianceView: React.FC = () => {
       cancellationFeeINR: isRef ? 0 : (bookedINR ?? editingItem.plannedCostINR),
     } as TripBookingItem;
 
-    if (editingItem.category === 'stay' && (formData.title || formData.location)) {
+    if (finalCategory === 'stay' && (formData.title || formData.location)) {
       updateHotelDetails(
         editingItem.id, 
         formData.title || editingItem.title, 
@@ -670,7 +716,13 @@ export const BudgetVarianceView: React.FC = () => {
             </span>
             <button
               onClick={() => {
-                setFormData({});
+                const defaultCategory: BookingCategory =
+                  selectedCategory === 'travel'
+                    ? 'flight'
+                    : selectedCategory === 'all'
+                    ? 'activity'
+                    : (selectedCategory as BookingCategory);
+                setFormData({ category: defaultCategory });
                 setIsAddModalOpen(true);
               }}
               className="flex items-center space-x-1.5 px-3.5 py-2 rounded-full glass-pill-active font-bold active:scale-95 transition"
@@ -701,8 +753,26 @@ export const BudgetVarianceView: React.FC = () => {
             const bookedPrice = item.bookedCostINR;
             const variance = bookedPrice !== null ? (bookedPrice - item.plannedCostINR) : null;
             const isSavings = variance !== null && variance <= 0;
-            const CatIcon = item.category === 'stay' ? Bed : item.category === 'flight' ? Plane : item.category === 'food' ? Utensils : Ticket;
-            const iconPastel = item.category === 'stay' ? 'pastel-peach' : item.category === 'flight' ? 'pastel-sky' : item.category === 'train' ? 'pastel-mint' : 'pastel-butter';
+            const CatIcon =
+              item.category === 'stay'
+                ? Bed
+                : item.category === 'flight'
+                ? Plane
+                : item.category === 'train'
+                ? Train
+                : item.category === 'food'
+                ? Utensils
+                : item.category === 'visa'
+                ? FileCheck2
+                : Ticket;
+            const iconPastel =
+              item.category === 'stay'
+                ? 'pastel-peach'
+                : item.category === 'flight' || item.category === 'visa'
+                ? 'pastel-sky'
+                : item.category === 'train'
+                ? 'pastel-mint'
+                : 'pastel-butter';
             const isPressing = pressingItemId === item.id;
             const isStaySelected = selectedStayIds.includes(item.id);
             const isSelectableStay = isStaySelectionMode && item.category === 'stay';
@@ -876,9 +946,14 @@ export const BudgetVarianceView: React.FC = () => {
             </div>
 
             <div className="space-y-4 text-xs">
+              <CategoryPicker
+                value={(formData.category as BookingCategory) || editingItem.category}
+                onChange={category => setFormData({ ...formData, category })}
+              />
+
               <div>
                 <label className="text-slate-700 block mb-1.5 font-bold">
-                  {editingItem.category === 'stay' ? 'Hotel / Property Name' : 'Item Title'}
+                  {(formData.category || editingItem.category) === 'stay' ? 'Hotel / Property Name' : 'Item Title'}
                 </label>
                 <input
                   type="text"
@@ -890,7 +965,7 @@ export const BudgetVarianceView: React.FC = () => {
 
               <div>
                 <label className="text-slate-700 block mb-1.5 font-bold">
-                  {editingItem.category === 'stay' ? 'Hotel Location / Street Address (Updates Map Pins)' : 'Location'}
+                  {(formData.category || editingItem.category) === 'stay' ? 'Hotel Location / Street Address (Updates Map Pins)' : 'Location'}
                 </label>
                 <input
                   type="text"
@@ -1150,13 +1225,33 @@ export const BudgetVarianceView: React.FC = () => {
             </div>
 
             <div className="space-y-4 text-xs">
+              <CategoryPicker
+                value={(formData.category as BookingCategory) || 'activity'}
+                onChange={category => setFormData({ ...formData, category })}
+              />
+
               <div>
-                <label className="text-slate-700 block mb-1.5 font-bold">Title</label>
+                <label className="text-slate-700 block mb-1.5 font-bold">
+                  {formData.category === 'stay' ? 'Hotel / Property Name' : 'Title'}
+                </label>
                 <input
                   type="text"
-                  placeholder="e.g. Helsinki Museum Pass"
+                  placeholder={formData.category === 'stay' ? 'e.g. Hotel Indigo Paris' : 'e.g. Helsinki Museum Pass'}
                   value={formData.title || ''}
                   onChange={e => setFormData({ ...formData, title: e.target.value })}
+                  className="w-full glass-input rounded-2xl px-4 py-3 font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="text-slate-700 block mb-1.5 font-bold">
+                  {formData.category === 'stay' ? 'Hotel Location / City' : 'Location (Optional)'}
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Paris, France"
+                  value={formData.location || ''}
+                  onChange={e => setFormData({ ...formData, location: e.target.value })}
                   className="w-full glass-input rounded-2xl px-4 py-3 font-medium"
                 />
               </div>
